@@ -1,15 +1,3 @@
-diff --color -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=mnemo' defi.orig/pnpm-workspace.yaml defi/pnpm-workspace.yaml
---- defi.orig/pnpm-workspace.yaml	1970-01-01 00:00:00.000000000 +0000
-+++ defi/pnpm-workspace.yaml	2026-12-03 02:45:15.677985299 +0000
-@@ -0,0 +1,8 @@
-+minimumReleaseAgeExclude:
-+  - '@babel/core@7.29.17'
-+  - '@babel/helper-compilation-targets@7.29.17'
-+  - '@babel/helper-module-imports@7.29.17'
-+  - '@babel/helper-module-transforms@7.29.17'
-+  - '@babel/traverse@7.29.17'
-+  - '@vitejs/plugin-react@6.3.1'
-+  - vite@8.4.1
 diff --color -ruN '--exclude=node_modules' '--exclude=dist' '--exclude=mnemo' defi.orig/src/app/App.tsx defi/src/app/App.tsx
 --- defi.orig/src/app/App.tsx	2026-12-02 22:35:42.000000000 +0000
 +++ defi/src/app/App.tsx	2026-12-03 02:45:05.844490827 +0000
