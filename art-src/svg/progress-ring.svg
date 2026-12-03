@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Mnémo core progress ring. Animate #ring-fill stroke-dashoffset from 100 (0%) to 0 (100%). -->
+  <defs>
+    <filter id="ring-glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="1.6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+  <g transform="rotate(-90 32 32)" fill="none" stroke-linecap="round">
+    <circle id="ring-track" cx="32" cy="32" r="26" stroke="#7fe7ff" stroke-opacity="0.18" stroke-width="3"
+            pathLength="100" stroke-dasharray="21 4"/>
+    <circle id="ring-fill" cx="32" cy="32" r="26" stroke="#7fe7ff" stroke-width="3" filter="url(#ring-glow)"
+            pathLength="100" stroke-dasharray="100 100" stroke-dashoffset="40"/>
+  </g>
+</svg>
