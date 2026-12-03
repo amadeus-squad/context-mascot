@@ -192,7 +192,7 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
 
   // ---- voice ------------------------------------------------------------------
   const voiceLine = m.bubble && prefs.voice && !sleeping && isStatic(m.bubble.line) ? m.bubble.line.id : null;
-  const voice = useVoice(voiceLine, prefs.voice, () => dispatch({ type: 'SPEAKING', on: false }));
+  const voice = useVoice(voiceLine, prefs.voice);
 
   // auto-hide: after reading time (or after the voice), paused while hovered/focused
   useEffect(() => {

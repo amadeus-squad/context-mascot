@@ -1,7 +1,8 @@
 /**
  * Mnémo's state machine: a pure reducer.
  *
- * Inputs are events (from rules, the user, the voice player, a clock tick).
+ * Inputs are events (from rules, the user, a clock tick).
+ * Voice playback state is owned by `useVoice`, not by the machine.
  * The visible pose is derived with `poseOf`, never stored, so it can't drift.
  *
  *   awake  ──(mode off | snooze)──▶ asleep (docked, pose "sleep")
@@ -32,7 +33,6 @@ export interface MachineState {
   happyUntil: number | null;
   menuOpen: boolean;
   settingsOpen: boolean;
-  speaking: boolean;
 }
 
 export type MachineEvent =
@@ -46,7 +46,6 @@ export type MachineEvent =
   | { type: 'HAPPY'; now: number; ms: number }
   | { type: 'MENU'; open: boolean }
   | { type: 'SETTINGS'; open: boolean }
-  | { type: 'SPEAKING'; on: boolean }
   | { type: 'TICK'; now: number };
 
 export function initialState(mode: Mode = 'on', snoozeUntil: number | null = null): MachineState {
@@ -60,7 +59,6 @@ export function initialState(mode: Mode = 'on', snoozeUntil: number | null = nul
     happyUntil: null,
     menuOpen: false,
     settingsOpen: false,
-    speaking: false,
   };
 }
 
@@ -68,7 +66,7 @@ export const asleep = (s: Pick<MachineState, 'mode' | 'snoozeUntil'>, now: numbe
   s.mode === 'off' || (s.snoozeUntil !== null && s.snoozeUntil > now);
 
 const quiet = (s: MachineState): MachineState => ({
-  ...s, bubble: null, pending: null, thinkUntil: null, menuOpen: false, settingsOpen: false, speaking: false,
+  ...s, bubble: null, pending: null, thinkUntil: null, menuOpen: false, settingsOpen: false,
 });
 
 export function reducer(s: MachineState, e: MachineEvent): MachineState {
@@ -81,7 +79,7 @@ export function reducer(s: MachineState, e: MachineEvent): MachineState {
       if (asleep(s, e.now)) return s;
       return { ...s, bubble: null, pending: e.bubble, thinkUntil: e.now + e.thinkMs, menuOpen: false };
     case 'DISMISS':
-      return { ...s, bubble: null, pending: null, thinkUntil: null, speaking: false };
+      return { ...s, bubble: null, pending: null, thinkUntil: null };
     case 'SET_MODE':
       if (e.mode === 'off') return { ...quiet(s), mode: 'off', snoozeUntil: null };
       return { ...s, mode: e.mode, lastAwakeMode: e.mode, snoozeUntil: null };
@@ -98,8 +96,6 @@ export function reducer(s: MachineState, e: MachineEvent): MachineState {
       return { ...s, menuOpen: e.open, settingsOpen: e.open ? false : s.settingsOpen };
     case 'SETTINGS':
       return { ...s, settingsOpen: e.open, menuOpen: e.open ? false : s.menuOpen };
-    case 'SPEAKING':
-      return { ...s, speaking: e.on };
     case 'TICK': {
       let next = s;
       if (s.snoozeUntil !== null && s.snoozeUntil <= e.now) next = { ...next, snoozeUntil: null };
