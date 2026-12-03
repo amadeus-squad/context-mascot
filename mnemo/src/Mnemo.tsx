@@ -5,7 +5,7 @@
  */
 // LazyMotion + `m`: only the DOM animation features ship (smaller chunk than `motion.*`)
 import { AnimatePresence, domAnimation, LazyMotion, m as motion } from 'motion/react';
-import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useId, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { fill, isStatic, LINES, RULES, type Line } from './content';
 import { asleep, initialState, poseOf, reducer, viewOf, type Bubble as BubbleData } from './machine';
@@ -17,7 +17,7 @@ import {
 } from './rules';
 import type { MnemoAdapter, MnemoSnapshot, Mode, Pose } from './types';
 import { Bubble } from './ui/Bubble';
-import { Highlight, leanToward } from './ui/Highlight';
+import { Highlight, useTarget } from './ui/Highlight';
 import { Menu, Settings, type MenuChoice } from './ui/Menu';
 import { useVoice } from './voice/useVoice';
 import './ui/mnemo.css';
@@ -286,10 +286,12 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
 
   // ---- derive what to draw -----------------------------------------------------------
   const target = m.bubble?.line.state === 'point' ? m.bubble.line.targetSelector ?? null : null;
-  const targetExists = useMemo(() => (target ? document.querySelector(target) !== null : false), [target]);
+  // measured in effects (never during render); an invalid or missing target falls back to "talk"
+  const pointed = useTarget(target, buttonRef);
+  const targetExists = pointed.rect !== null;
   let pose = forcePose ?? poseOf(m, now);
   if (pose === 'point' && !forcePose && !targetExists) pose = 'talk';
-  const lean = pose === 'point' && targetExists ? leanToward(target, buttonRef.current) : 0;
+  const lean = pose === 'point' && targetExists ? pointed.lean : 0;
   const view = forcePose === 'sleep' ? 'docked' : forcePose ? 'expanded' : viewOf(m, now);
   const progress = snap.total > 0 ? snap.restored / snap.total : 0;
   const mouth = pose !== 'talk' ? null : voice.viseme !== null ? voice.viseme : m.bubble ? 'loop' : 0;
@@ -303,7 +305,7 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
     <LazyMotion features={domAnimation} strict>
     <div ref={rootRef} className={`mnemo-root mnemo-root--${view} mnemo-root--${render}`} data-mnemo-pose={pose} lang="fr">
       <div className="mnemo-sr" aria-live="polite" aria-atomic="true">{m.bubble?.text ?? ''}</div>
-      {target && targetExists && <Highlight selector={target} still={still || render === 'images'} />}
+      {target && <Highlight rect={pointed.rect} still={still || render === 'images'} />}
       <div className="mnemo-dock">
         {view === 'expanded' && (
           <Bubble bubble={m.bubble} thinking={m.pending !== null} still={still} canRun={!!adapter.run}
