@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, m as motion } from 'motion/react';
 import type { Bubble as BubbleData } from '../machine';
 
 export interface BubbleProps {

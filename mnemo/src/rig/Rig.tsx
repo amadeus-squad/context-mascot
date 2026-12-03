@@ -5,7 +5,7 @@
  *  - "images" (light mode): the six state images only. No blend modes, no particles.
  *  - "static" (reduced motion): state images, no float/sway, instant swaps.
  */
-import { animate, AnimatePresence, motion, useMotionValue, useTransform, type MotionValue } from 'motion/react';
+import { animate, AnimatePresence, m as motion, useMotionValue, useTransform, type MotionValue } from 'motion/react';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CANVAS, FX, LAYERS, RIG, STATE_IMG, srcSet, url, type Box } from '../assets';
 import type { Pose } from '../types';

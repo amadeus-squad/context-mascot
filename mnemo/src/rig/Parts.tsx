@@ -1,5 +1,5 @@
 /** Vector parts (same paths as art-src/svg, drawn in Inkscape): progress ring, think orbit, mouths. */
-import { motion, useSpring, useTransform } from 'motion/react';
+import { m as motion, useSpring, useTransform } from 'motion/react';
 import { useEffect } from 'react';
 import { RING_SPRING } from './presets';
 

@@ -7,7 +7,7 @@ import type { Pose } from './types';
 
 const urls = import.meta.glob('../assets/**/*.{webp,svg,webm}', {
   eager: true,
-  query: '?url',
+  query: '?url&no-inline', // separate files: a base64 copy of each density would bloat the JS
   import: 'default',
 }) as Record<string, string>;
 

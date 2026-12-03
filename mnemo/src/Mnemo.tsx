@@ -3,7 +3,8 @@
  * Reads the host through the adapter (read-only), decides when to speak with
  * `rules.ts`, renders with the rig. Its overlay never blocks clicks outside its own box.
  */
-import { AnimatePresence, motion } from 'motion/react';
+// LazyMotion + `m`: only the DOM animation features ship (smaller chunk than `motion.*`)
+import { AnimatePresence, domAnimation, LazyMotion, m as motion } from 'motion/react';
 import { useCallback, useEffect, useId, useMemo, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { fill, isStatic, LINES, RULES, type Line } from './content';
@@ -299,6 +300,7 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
     : `Mnémo, gardien des souvenirs (${percent} % restaurés). Ouvrir le menu.`;
 
   const ui = (
+    <LazyMotion features={domAnimation} strict>
     <div ref={rootRef} className={`mnemo-root mnemo-root--${view} mnemo-root--${render}`} data-mnemo-pose={pose} lang="fr">
       <div className="mnemo-sr" aria-live="polite" aria-atomic="true">{m.bubble?.text ?? ''}</div>
       {target && targetExists && <Highlight selector={target} still={still || render === 'images'} />}
@@ -348,6 +350,7 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
         )}
       </div>
     </div>
+    </LazyMotion>
   );
   // portal: escapes host transforms/overflow so `position: fixed` stays fixed
   return typeof document === 'undefined' ? ui : createPortal(ui, document.body);
