@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EMPTY_SNAPSHOT } from '../src/adapter';
 import { RULES } from '../src/content';
 import {
-  consumedBy, crossedMilestones, emptyMemory, isBackAndForth, isSilent, pickSpontaneous, postpone, recordShown,
+  CONDITIONS, consumedBy, crossedMilestones, emptyMemory, MILESTONES, isBackAndForth, isSilent, pickSpontaneous, postpone, recordShown,
   type RuleContext, type Signal,
 } from '../src/rules';
 import type { MnemoSnapshot } from '../src/types';
@@ -88,5 +88,25 @@ describe('rules', () => {
     expect(isBackAndForth(h.slice(0, 3), 10)).toBe(false);
     expect(isBackAndForth([...h.slice(0, 3), ['/liste', 4]], 10)).toBe(false);
     expect(isBackAndForth(h, 10 + RULES.backForthWindowMs)).toBe(false);
+  });
+});
+
+describe('rule configuration (CC-06, CC-07)', () => {
+  it('every milestone has a condition, consumes its signals and is detected', () => {
+    for (const m of MILESTONES) {
+      const s = `milestone.${m}` as const;
+      expect(CONDITIONS[s], s).toBeTypeOf('function');
+      expect(consumedBy(s)).toEqual(expect.arrayContaining([s, 'restored', 'restored.first']));
+    }
+    expect(crossedMilestones(0, 1)).toEqual(MILESTONES.map((m) => `milestone.${m}`));
+  });
+
+  it('hint delays come from the JSON config, not from code', () => {
+    const c = ctx({ scene: 'gate' }, { sceneMs: 5_000 });
+    expect(CONDITIONS['gate.hint']!(c, RULES)).toBe(false);
+    expect(CONDITIONS['gate.hint']!(c, { ...RULES, hintsMs: { ...RULES.hintsMs, gate: 4_000 } })).toBe(true);
+    const card = ctx({ detail: 'card' }, { detailMs: 9_000 });
+    expect(CONDITIONS['card.book']!(card, RULES)).toBe(true);
+    expect(CONDITIONS['card.book']!(card, { ...RULES, cardMs: { book: 10_000 } })).toBe(false);
   });
 });

@@ -8,6 +8,24 @@
   "backForthHops": 4,
   "happyMs": 1800,
   "thinkMs": 700,
+  "hintsMs": {
+    "gate": 12000,
+    "discovery": 15000,
+    "revelationCore": 25000
+  },
+  "mapMs": {
+    "view": 5000,
+    "switch": 30000
+  },
+  "roomMs": {
+    "enterWindow": 10000,
+    "space": 12000,
+    "next": 25000,
+    "nav": 45000
+  },
+  "cardMs": {
+    "book": 8000
+  },
   "rules": [
     {
       "trigger": "milestone.100",

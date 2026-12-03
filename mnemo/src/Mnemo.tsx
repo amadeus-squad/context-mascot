@@ -11,6 +11,7 @@ import { REDUCED_MOTION, SMALL_SCREEN, useLowFps, useMedia } from './env';
 import { fill, isStatic, LINES, RULES, type Line } from './content';
 import { initialState, isAsleep, poseOf, reducer, viewOf, type Bubble as BubbleData } from './machine';
 import { loadPrefs, savePrefs, type Prefs } from './prefs';
+import * as P from './rig/presets';
 import { Rig, type RenderKind } from './rig/Rig';
 import {
   consumedBy, crossedMilestones, emptyMemory, isBackAndForth, nextLine, pickSpontaneous, postpone, recordShown,
@@ -323,8 +324,8 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
             aria-label={label} aria-haspopup="menu" aria-expanded={m.menuOpen}
             aria-controls={m.menuOpen ? `${uid}-menu` : undefined}
             onClick={onMascot}
-            initial={still ? false : { opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, y: 12 }} transition={{ duration: still ? 0 : 0.45, ease: 'easeOut' }}>
+            initial={still ? false : P.enter.initial} animate={P.enter.animate}
+            exit={P.enter.exit} transition={{ duration: still ? 0 : 0.45, ease: 'easeOut' }}>
             <Rig pose={pose} progress={progress} render={render} size={size} mouth={mouth} lean={lean} burst={burst} />
           </motion.button>
         </AnimatePresence>

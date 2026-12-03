@@ -30,6 +30,8 @@ export const MAX_LINES = 60;
 export const linesSchema = z.array(lineSchema).min(MIN_LINES).max(MAX_LINES)
   .refine((ls) => new Set(ls.map((l) => l.id)).size === ls.length, 'duplicate line id');
 
+const ms = z.number().int().positive();
+
 export const ruleConfigSchema = z.object({
   minGapMs: z.number().int().positive(),
   idleMs: z.number().int().positive(),
@@ -40,6 +42,11 @@ export const ruleConfigSchema = z.object({
   backForthHops: z.number().int().min(2),
   happyMs: z.number().int().positive(),
   thinkMs: z.number().int().positive(),
+  /** scene/route/detail delays before a contextual hint (were hard-coded in rules.ts) */
+  hintsMs: z.object({ gate: ms, discovery: ms, revelationCore: ms }),
+  mapMs: z.object({ view: ms, switch: ms }),
+  roomMs: z.object({ enterWindow: ms, space: ms, next: ms, nav: ms }),
+  cardMs: z.object({ book: ms }),
   rules: z.array(z.object({
     trigger: z.string(),
     priority: z.number(),

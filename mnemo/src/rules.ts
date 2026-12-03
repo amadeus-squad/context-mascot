@@ -12,15 +12,18 @@ import { linesFor, RULES, type Line, type RuleConfig } from './content';
 import type { MnemoSnapshot } from './types';
 
 /** One-shot signals detected by Mnémo between two snapshots. Kept until consumed or expired. */
+/** Progress milestones (%), the only place they are listed. */
+export const MILESTONES = [25, 50, 75, 100] as const;
+export type Milestone = (typeof MILESTONES)[number];
+export type MilestoneSignal = `milestone.${Milestone}`;
+const milestoneSignal = (m: Milestone): MilestoneSignal => `milestone.${m}`;
+
 export type Signal =
   | 'restored'
   /** the restored count left 0 (set from the transition, so a 0 → 2 jump still counts) */
   | 'restored.first'
   | 'bookClosed'
-  | 'milestone.25'
-  | 'milestone.50'
-  | 'milestone.75'
-  | 'milestone.100';
+  | MilestoneSignal;
 
 export const SIGNAL_TTL_MS = 60_000;
 
@@ -56,35 +59,32 @@ const has = (c: RuleContext, s: Signal) => c.signals.has(s);
 
 /** Conditions, keyed by trigger. Anything not listed never fires spontaneously. */
 export const CONDITIONS: Record<string, (c: RuleContext, cfg: RuleConfig) => boolean> = {
-  'milestone.25': (c) => has(c, 'milestone.25'),
-  'milestone.50': (c) => has(c, 'milestone.50'),
-  'milestone.75': (c) => has(c, 'milestone.75'),
-  'milestone.100': (c) => has(c, 'milestone.100'),
+  ...Object.fromEntries(MILESTONES.map((m) => [milestoneSignal(m), (c: RuleContext) => has(c, milestoneSignal(m))])),
   'restore.first': (c) => has(c, 'restored.first'),
   'restore.one': (c) => has(c, 'restored') && !has(c, 'restored.first'),
   'book.closed': (c) => has(c, 'bookClosed'),
 
   'gate.enter': (c) => c.snap.scene === 'gate' && c.snap.act === 'gate',
-  'gate.hint': (c) => c.snap.scene === 'gate' && c.sceneMs > 12_000,
+  'gate.hint': (c, cfg) => c.snap.scene === 'gate' && c.sceneMs > cfg.hintsMs.gate,
   'idle.gate': (c, cfg) => c.snap.scene === 'gate' && c.idleMs > cfg.idleMs,
 
   'discovery.enter': (c) => c.snap.act === 'discovery',
-  'discovery.hint': (c) => c.snap.act === 'discovery' && c.sceneMs > 15_000,
+  'discovery.hint': (c, cfg) => c.snap.act === 'discovery' && c.sceneMs > cfg.hintsMs.discovery,
   'revelation.enter': (c) => c.snap.act === 'revelation',
-  'revelation.core': (c) => c.snap.act === 'archive' && c.snap.restored === 0 && c.sceneMs > 25_000,
+  'revelation.core': (c, cfg) => c.snap.act === 'archive' && c.snap.restored === 0 && c.sceneMs > cfg.hintsMs.revelationCore,
 
   'map.enter': (c) => c.snap.scene === 'map',
-  'map.annee': (c) => c.snap.scene === 'map' && c.snap.mapView === 'annee' && c.routeMs > 5_000,
-  'map.pays': (c) => c.snap.scene === 'map' && c.snap.mapView === 'pays' && c.routeMs > 5_000,
-  'map.categorie': (c) => c.snap.scene === 'map' && c.snap.mapView === 'categorie' && c.routeMs > 5_000,
-  'map.switch': (c) => c.snap.scene === 'map' && c.routeMs > 30_000,
+  'map.annee': (c, cfg) => c.snap.scene === 'map' && c.snap.mapView === 'annee' && c.routeMs > cfg.mapMs.view,
+  'map.pays': (c, cfg) => c.snap.scene === 'map' && c.snap.mapView === 'pays' && c.routeMs > cfg.mapMs.view,
+  'map.categorie': (c, cfg) => c.snap.scene === 'map' && c.snap.mapView === 'categorie' && c.routeMs > cfg.mapMs.view,
+  'map.switch': (c, cfg) => c.snap.scene === 'map' && c.routeMs > cfg.mapMs.switch,
 
-  'room.enter': (c) => c.snap.scene === 'room' && c.routeMs < 10_000 && c.snap.filterLabel !== null,
-  'room.space': (c) => c.snap.scene === 'room' && c.snap.detail === 'none' && c.routeMs > 12_000,
-  'room.next': (c) => c.snap.scene === 'room' && c.snap.detail === 'card' && c.sceneMs > 25_000,
-  'room.nav': (c) => c.snap.scene === 'room' && c.sceneMs > 45_000,
+  'room.enter': (c, cfg) => c.snap.scene === 'room' && c.routeMs < cfg.roomMs.enterWindow && c.snap.filterLabel !== null,
+  'room.space': (c, cfg) => c.snap.scene === 'room' && c.snap.detail === 'none' && c.routeMs > cfg.roomMs.space,
+  'room.next': (c, cfg) => c.snap.scene === 'room' && c.snap.detail === 'card' && c.sceneMs > cfg.roomMs.next,
+  'room.nav': (c, cfg) => c.snap.scene === 'room' && c.sceneMs > cfg.roomMs.nav,
   'card.open': (c) => c.snap.detail === 'card' && c.snap.selected !== null,
-  'card.book': (c) => c.snap.detail === 'card' && c.detailMs > 8_000,
+  'card.book': (c, cfg) => c.snap.detail === 'card' && c.detailMs > cfg.cardMs.book,
 
   'idle.lost': (c, cfg) => (c.snap.scene === 'map' || c.snap.scene === 'discovery') && c.idleMs > cfg.idleMs,
   'idle.room': (c, cfg) => c.snap.scene === 'room' && c.snap.detail === 'none' && c.idleMs > cfg.idleMs,
@@ -100,10 +100,7 @@ export const CONDITIONS: Record<string, (c: RuleContext, cfg: RuleConfig) => boo
 
 /** Signals each trigger consumes when it fires (one message per restoration: a milestone wins over restore.*). */
 const CONSUMES: Record<string, Signal[]> = {
-  'milestone.25': ['milestone.25', 'restored', 'restored.first'],
-  'milestone.50': ['milestone.50', 'restored', 'restored.first'],
-  'milestone.75': ['milestone.75', 'restored', 'restored.first'],
-  'milestone.100': ['milestone.100', 'restored', 'restored.first'],
+  ...Object.fromEntries(MILESTONES.map((m) => [milestoneSignal(m), [milestoneSignal(m), 'restored', 'restored.first']])),
   'restore.first': ['restored.first', 'restored'],
   'restore.one': ['restored'],
   'book.closed': ['bookClosed'],
@@ -166,8 +163,8 @@ export function postpone(mem: RuleMemory, trigger: string, now: number, cfg: Rul
 /** Milestones crossed when progress moves from `before` to `after` (ratios 0..1). */
 export function crossedMilestones(before: number, after: number): Signal[] {
   const out: Signal[] = [];
-  for (const m of [25, 50, 75, 100] as const) {
-    if (before * 100 < m && after * 100 >= m) out.push(`milestone.${m}`);
+  for (const m of MILESTONES) {
+    if (before * 100 < m && after * 100 >= m) out.push(milestoneSignal(m));
   }
   return out;
 }
