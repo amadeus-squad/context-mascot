@@ -1,0 +1,14 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+coverage/
+test-results/
+playwright-report/
+__pycache__/
+.venv/
+.DS_Store
+dist-playground/
+
+# original character sheet: kept locally, not published (place it here to rerun scripts/cut_states.py)
+art-src/source/

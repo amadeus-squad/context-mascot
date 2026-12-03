@@ -1,0 +1,201 @@
+{
+  "minGapMs": 45000,
+  "idleMs": 20000,
+  "userBusyMs": 2500,
+  "snoozeMs": 900000,
+  "laterMs": 180000,
+  "backForthWindowMs": 30000,
+  "backForthHops": 4,
+  "happyMs": 1800,
+  "thinkMs": 700,
+  "hintsMs": {
+    "gate": 12000,
+    "discovery": 15000,
+    "revelationCore": 25000
+  },
+  "mapMs": {
+    "view": 5000,
+    "switch": 30000
+  },
+  "roomMs": {
+    "enterWindow": 10000,
+    "space": 12000,
+    "next": 25000,
+    "nav": 45000
+  },
+  "cardMs": {
+    "book": 8000
+  },
+  "rules": [
+    {
+      "trigger": "milestone.100",
+      "priority": 100,
+      "once": true
+    },
+    {
+      "trigger": "milestone.75",
+      "priority": 95,
+      "once": true
+    },
+    {
+      "trigger": "milestone.50",
+      "priority": 94,
+      "once": true
+    },
+    {
+      "trigger": "milestone.25",
+      "priority": 93,
+      "once": true
+    },
+    {
+      "trigger": "restore.first",
+      "priority": 92,
+      "once": true
+    },
+    {
+      "trigger": "gate.enter",
+      "priority": 80,
+      "once": true
+    },
+    {
+      "trigger": "discovery.enter",
+      "priority": 80,
+      "once": true
+    },
+    {
+      "trigger": "revelation.enter",
+      "priority": 80,
+      "once": true
+    },
+    {
+      "trigger": "return.enter",
+      "priority": 80,
+      "once": true
+    },
+    {
+      "trigger": "present.complete",
+      "priority": 80,
+      "once": true
+    },
+    {
+      "trigger": "present.partial",
+      "priority": 79,
+      "once": true
+    },
+    {
+      "trigger": "map.enter",
+      "priority": 70,
+      "once": true
+    },
+    {
+      "trigger": "lost.backforth",
+      "priority": 68,
+      "cooldownMs": 300000
+    },
+    {
+      "trigger": "restore.one",
+      "priority": 62,
+      "cooldownMs": 60000
+    },
+    {
+      "trigger": "room.enter",
+      "priority": 60,
+      "cooldownMs": 240000
+    },
+    {
+      "trigger": "card.open",
+      "priority": 58,
+      "once": true
+    },
+    {
+      "trigger": "book.closed",
+      "priority": 57,
+      "once": true
+    },
+    {
+      "trigger": "map.annee",
+      "priority": 55,
+      "once": true
+    },
+    {
+      "trigger": "map.pays",
+      "priority": 55,
+      "once": true
+    },
+    {
+      "trigger": "map.categorie",
+      "priority": 55,
+      "once": true
+    },
+    {
+      "trigger": "list.enter",
+      "priority": 55,
+      "once": true
+    },
+    {
+      "trigger": "card.book",
+      "priority": 50,
+      "once": true
+    },
+    {
+      "trigger": "revelation.core",
+      "priority": 45,
+      "once": true
+    },
+    {
+      "trigger": "idle.lost",
+      "priority": 40,
+      "cooldownMs": 180000
+    },
+    {
+      "trigger": "idle.room",
+      "priority": 40,
+      "cooldownMs": 180000
+    },
+    {
+      "trigger": "idle.card",
+      "priority": 39,
+      "cooldownMs": 240000
+    },
+    {
+      "trigger": "idle.gate",
+      "priority": 38,
+      "once": true
+    },
+    {
+      "trigger": "gate.hint",
+      "priority": 36,
+      "once": true
+    },
+    {
+      "trigger": "discovery.hint",
+      "priority": 36,
+      "once": true
+    },
+    {
+      "trigger": "room.next",
+      "priority": 35,
+      "once": true
+    },
+    {
+      "trigger": "room.nav",
+      "priority": 34,
+      "once": true
+    },
+    {
+      "trigger": "room.space",
+      "priority": 33,
+      "once": true
+    },
+    {
+      "trigger": "map.switch",
+      "priority": 30,
+      "once": true
+    },
+    {
+      "trigger": "perf.light",
+      "priority": 20,
+      "once": true
+    }
+  ]
+}

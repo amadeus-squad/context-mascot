@@ -1,0 +1,90 @@
+{
+  "canvas": [
+    301,
+    426
+  ],
+  "blend": {
+    "core-orb": "plus-lighter",
+    "hem-glow": "plus-lighter",
+    "progress-ring": "plus-lighter"
+  },
+  "order": [
+    "cloak-body",
+    "hem-glow",
+    "hand-left",
+    "hand-right",
+    "progress-ring",
+    "core-orb",
+    "head-mask",
+    "eyes-open",
+    "eyelids",
+    "feather",
+    "filament-light"
+  ],
+  "pivots": {
+    "head-mask": [
+      160,
+      250
+    ],
+    "eyes-open": [
+      170,
+      190
+    ],
+    "eyelids": [
+      170,
+      166
+    ],
+    "eyeL": [
+      131,
+      189
+    ],
+    "eyeR": [
+      209,
+      190
+    ],
+    "core": [
+      171,
+      299
+    ],
+    "feather": [
+      152,
+      88
+    ],
+    "filament-light": [
+      262,
+      21
+    ],
+    "hand-left": [
+      49,
+      276
+    ],
+    "hand-right": [
+      240,
+      271
+    ],
+    "cloak-body": [
+      150,
+      380
+    ]
+  },
+  "eyes": {
+    "left": {
+      "cx": 131,
+      "cy": 189,
+      "rx": 25,
+      "ry": 25
+    },
+    "right": {
+      "cx": 209,
+      "cy": 190,
+      "rx": 15,
+      "ry": 23
+    }
+  },
+  "core": {
+    "cx": 171,
+    "cy": 299,
+    "orbR": 13,
+    "ringR": 25
+  }
+}

@@ -1,0 +1,342 @@
+{
+  "quality": 85,
+  "units": "px at @2x (native canvas)",
+  "canvas": {
+    "w": 301,
+    "h": 426
+  },
+  "states": {
+    "idle": {
+      "x": 28,
+      "y": 8,
+      "w": 244,
+      "h": 410,
+      "src1x": "states/idle@1x.webp",
+      "src2x": "states/idle@2x.webp",
+      "bytes1x": 8812,
+      "bytes2x": 13140,
+      "core": [
+        172,
+        299
+      ]
+    },
+    "talk": {
+      "x": 26,
+      "y": 8,
+      "w": 250,
+      "h": 410,
+      "src1x": "states/talk@1x.webp",
+      "src2x": "states/talk@2x.webp",
+      "bytes1x": 8972,
+      "bytes2x": 13436,
+      "core": [
+        112,
+        298
+      ]
+    },
+    "think": {
+      "x": 26,
+      "y": 8,
+      "w": 250,
+      "h": 410,
+      "src1x": "states/think@1x.webp",
+      "src2x": "states/think@2x.webp",
+      "bytes1x": 8896,
+      "bytes2x": 13216,
+      "core": [
+        112,
+        297
+      ]
+    },
+    "point": {
+      "x": 14,
+      "y": 8,
+      "w": 274,
+      "h": 410,
+      "src1x": "states/point@1x.webp",
+      "src2x": "states/point@2x.webp",
+      "bytes1x": 8648,
+      "bytes2x": 12806,
+      "core": [
+        169,
+        301
+      ]
+    },
+    "happy": {
+      "x": 8,
+      "y": 8,
+      "w": 286,
+      "h": 410,
+      "src1x": "states/happy@1x.webp",
+      "src2x": "states/happy@2x.webp",
+      "bytes1x": 8880,
+      "bytes2x": 13456,
+      "core": [
+        134,
+        298
+      ]
+    },
+    "sleep": {
+      "x": 24,
+      "y": 8,
+      "w": 254,
+      "h": 410,
+      "src1x": "states/sleep@1x.webp",
+      "src2x": "states/sleep@2x.webp",
+      "bytes1x": 7022,
+      "bytes2x": 9448,
+      "core": [
+        112,
+        300
+      ]
+    }
+  },
+  "rig": {
+    "canvas": [
+      301,
+      426
+    ],
+    "blend": {
+      "core-orb": "plus-lighter",
+      "hem-glow": "plus-lighter",
+      "progress-ring": "plus-lighter"
+    },
+    "pivots": {
+      "head-mask": [
+        160,
+        250
+      ],
+      "eyes-open": [
+        170,
+        190
+      ],
+      "eyelids": [
+        170,
+        166
+      ],
+      "eyeL": [
+        131,
+        189
+      ],
+      "eyeR": [
+        209,
+        190
+      ],
+      "core": [
+        171,
+        299
+      ],
+      "feather": [
+        152,
+        88
+      ],
+      "filament-light": [
+        262,
+        21
+      ],
+      "hand-left": [
+        49,
+        276
+      ],
+      "hand-right": [
+        240,
+        271
+      ],
+      "cloak-body": [
+        150,
+        380
+      ]
+    },
+    "eyes": {
+      "left": {
+        "cx": 131,
+        "cy": 189,
+        "rx": 25,
+        "ry": 25
+      },
+      "right": {
+        "cx": 209,
+        "cy": 190,
+        "rx": 15,
+        "ry": 23
+      }
+    },
+    "core": {
+      "cx": 171,
+      "cy": 299,
+      "orbR": 13,
+      "ringR": 25
+    }
+  },
+  "layers": {
+    "cloak-body": {
+      "x": 36,
+      "y": 74,
+      "w": 212,
+      "h": 344,
+      "src1x": "layers/cloak-body@1x.webp",
+      "src2x": "layers/cloak-body@2x.webp",
+      "bytes1x": 5158,
+      "bytes2x": 7306,
+      "z": 0
+    },
+    "hem-glow": {
+      "x": 56,
+      "y": 336,
+      "w": 166,
+      "h": 50,
+      "src1x": "layers/hem-glow@1x.webp",
+      "src2x": "layers/hem-glow@2x.webp",
+      "bytes1x": 1846,
+      "bytes2x": 4240,
+      "z": 1
+    },
+    "hand-left": {
+      "x": 28,
+      "y": 256,
+      "w": 44,
+      "h": 38,
+      "src1x": "layers/hand-left@1x.webp",
+      "src2x": "layers/hand-left@2x.webp",
+      "bytes1x": 496,
+      "bytes2x": 664,
+      "z": 2
+    },
+    "hand-right": {
+      "x": 222,
+      "y": 256,
+      "w": 36,
+      "h": 30,
+      "src1x": "layers/hand-right@1x.webp",
+      "src2x": "layers/hand-right@2x.webp",
+      "bytes1x": 384,
+      "bytes2x": 516,
+      "z": 3
+    },
+    "progress-ring": {
+      "x": 144,
+      "y": 272,
+      "w": 54,
+      "h": 54,
+      "src1x": "layers/progress-ring@1x.webp",
+      "src2x": "layers/progress-ring@2x.webp",
+      "bytes1x": 1160,
+      "bytes2x": 2826,
+      "z": 4
+    },
+    "core-orb": {
+      "x": 158,
+      "y": 286,
+      "w": 28,
+      "h": 28,
+      "src1x": "layers/core-orb@1x.webp",
+      "src2x": "layers/core-orb@2x.webp",
+      "bytes1x": 432,
+      "bytes2x": 946,
+      "z": 5
+    },
+    "head-mask": {
+      "x": 84,
+      "y": 100,
+      "w": 148,
+      "h": 142,
+      "src1x": "layers/head-mask@1x.webp",
+      "src2x": "layers/head-mask@2x.webp",
+      "bytes1x": 2224,
+      "bytes2x": 3074,
+      "z": 6
+    },
+    "eyes-open": {
+      "x": 102,
+      "y": 160,
+      "w": 126,
+      "h": 58,
+      "src1x": "layers/eyes-open@1x.webp",
+      "src2x": "layers/eyes-open@2x.webp",
+      "bytes1x": 1568,
+      "bytes2x": 1988,
+      "z": 7
+    },
+    "eyelids": {
+      "x": 102,
+      "y": 160,
+      "w": 126,
+      "h": 58,
+      "src1x": "layers/eyelids@1x.webp",
+      "src2x": "layers/eyelids@2x.webp",
+      "bytes1x": 1334,
+      "bytes2x": 1828,
+      "z": 8
+    },
+    "feather": {
+      "x": 120,
+      "y": 8,
+      "w": 110,
+      "h": 86,
+      "src1x": "layers/feather@1x.webp",
+      "src2x": "layers/feather@2x.webp",
+      "bytes1x": 1548,
+      "bytes2x": 1766,
+      "z": 9
+    },
+    "filament-light": {
+      "x": 228,
+      "y": 8,
+      "w": 44,
+      "h": 20,
+      "src1x": "layers/filament-light@1x.webp",
+      "src2x": "layers/filament-light@2x.webp",
+      "bytes1x": 448,
+      "bytes2x": 490,
+      "z": 10
+    }
+  },
+  "svg": {
+    "eye-glow": {
+      "src": "svg/eye-glow.svg",
+      "bytes": 402
+    },
+    "mouth-closed": {
+      "src": "svg/mouth-closed.svg",
+      "bytes": 191
+    },
+    "mouth-open": {
+      "src": "svg/mouth-open.svg",
+      "bytes": 280
+    },
+    "mouth-small": {
+      "src": "svg/mouth-small.svg",
+      "bytes": 278
+    },
+    "mouth-wide": {
+      "src": "svg/mouth-wide.svg",
+      "bytes": 276
+    },
+    "progress-ring": {
+      "src": "svg/progress-ring.svg",
+      "bytes": 689
+    }
+  },
+  "fx": {
+    "halo": {
+      "src": "fx/halo.webp",
+      "bytes": 4532,
+      "size": 192
+    },
+    "memory-dust": {
+      "src": "fx/memory-dust.webp",
+      "bytes": 56246,
+      "frames": 24,
+      "fps": 24,
+      "size": 192
+    }
+  },
+  "budget": {
+    "states1x": 51230,
+    "states2x": 75502,
+    "layers1x": 16598,
+    "layers2x": 25644,
+    "svg": 2116,
+    "fx": 60778
+  }
+}
