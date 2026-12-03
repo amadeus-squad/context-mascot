@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LINES } from '../src/content';
-import { asleep, initialState, poseOf, reducer, viewOf, type Bubble } from '../src/machine';
+import { initialState, isAsleep, poseOf, reducer, viewOf, type Bubble } from '../src/machine';
 
 const line = (state: Bubble['line']['state'] = 'talk') => ({ ...LINES[0]!, state });
 const bubble = (over: Partial<Bubble> = {}): Bubble => ({
@@ -54,7 +54,7 @@ describe('machine', () => {
 
   it('snooze sleeps for the given time then wakes on TICK', () => {
     let s = reducer(initialState(), { type: 'SNOOZE', now: 1000, ms: 900_000 });
-    expect(asleep(s, 2000)).toBe(true);
+    expect(isAsleep(s, 2000)).toBe(true);
     expect(poseOf(s, 2000)).toBe('sleep');
     s = reducer(s, { type: 'TICK', now: 901_000 });
     expect(s.snoozeUntil).toBeNull();

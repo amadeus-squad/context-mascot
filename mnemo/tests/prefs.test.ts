@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { DEFAULT_PREFS, isAsleep, loadPrefs, PREFS_KEY, savePrefs } from '../src/prefs';
+import { DEFAULT_PREFS, loadPrefs, PREFS_KEY, savePrefs } from '../src/prefs';
+import { isAsleep } from '../src/sleep';
 
 describe('prefs', () => {
   beforeEach(() => localStorage.clear());

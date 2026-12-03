@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_SNAPSHOT } from '../src/adapter';
-import { fill, LINES, RULES } from '../src/content';
+import { fill, isStatic, LINES, MAX_LINES, MIN_LINES, RULES, type Line } from '../src/content';
 import { CONDITIONS } from '../src/rules';
 
 describe('content', () => {
   it('has 40–60 French lines of at most 140 characters', () => {
-    expect(LINES.length).toBeGreaterThanOrEqual(40);
-    expect(LINES.length).toBeLessThanOrEqual(60);
+    expect(LINES.length).toBeGreaterThanOrEqual(MIN_LINES);
+    expect(LINES.length).toBeLessThanOrEqual(MAX_LINES);
     for (const l of LINES) expect(l.text.length, l.id).toBeLessThanOrEqual(140);
   });
 
@@ -36,5 +36,14 @@ describe('content', () => {
 
   it('point lines name a target', () => {
     for (const l of LINES.filter((x) => x.state === 'point')) expect(l.targetSelector, l.id).toBeTruthy();
+  });
+});
+
+describe('placeholders (CC-10.3)', () => {
+  it('isStatic and fill agree on every placeholder, repeatedly', () => {
+    const l = { id: 'x', trigger: 't', state: 'talk', text: '{restored} sur {total}, encore {restored}' } as Line;
+    for (let i = 0; i < 3; i++) expect(isStatic(l)).toBe(false); // no lastIndex leak
+    expect(fill(l.text, { ...EMPTY_SNAPSHOT, restored: 2, total: 5 })).toBe('2 sur 5, encore 2');
+    expect(isStatic({ ...l, text: 'Bonjour' })).toBe(true);
   });
 });

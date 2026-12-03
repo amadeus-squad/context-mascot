@@ -9,7 +9,7 @@ import { useCallback, useEffect, useId, useReducer, useRef, useState, useSyncExt
 import { createPortal } from 'react-dom';
 import { REDUCED_MOTION, SMALL_SCREEN, useLowFps, useMedia } from './env';
 import { fill, isStatic, LINES, RULES, type Line } from './content';
-import { asleep, initialState, poseOf, reducer, viewOf, type Bubble as BubbleData } from './machine';
+import { initialState, isAsleep, poseOf, reducer, viewOf, type Bubble as BubbleData } from './machine';
 import { loadPrefs, savePrefs, type Prefs } from './prefs';
 import { Rig, type RenderKind } from './rig/Rig';
 import {
@@ -53,21 +53,15 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
 
   const render: RenderKind = forceRender ?? (reduced || snap.renderMode === 'text' ? 'static' : snap.renderMode === 'light' ? 'images' : 'rig');
   const still = render === 'static';
-  const sleeping = asleep(m, now);
+  const sleeping = isAsleep(m, now);
 
   // ---- persist preferences -------------------------------------------------
+  // updaters stay pure; one effect owns the write (StrictMode may replay updaters)
   useEffect(() => {
-    setPrefs((p) => {
-      const next = { ...p, mode: m.mode, snoozeUntil: m.snoozeUntil };
-      savePrefs(next);
-      return next;
-    });
+    setPrefs((p) => (p.mode === m.mode && p.snoozeUntil === m.snoozeUntil ? p : { ...p, mode: m.mode, snoozeUntil: m.snoozeUntil }));
   }, [m.mode, m.snoozeUntil]);
-  const setVoice = (voice: boolean) => setPrefs((p) => {
-    const next = { ...p, voice };
-    savePrefs(next);
-    return next;
-  });
+  useEffect(() => savePrefs(prefs), [prefs]);
+  const setVoice = (voice: boolean) => setPrefs((p) => ({ ...p, voice }));
 
   // ---- context tracking (refs: no re-render) --------------------------------
   const track = useRef({
@@ -157,7 +151,7 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
       const time = Date.now();
       setNow(time);
       dispatch({ type: 'TICK', now: time });
-      if (busy || asleep(m, time) || m.mode !== 'on' || forcePose) return;
+      if (busy || isAsleep(m, time) || m.mode !== 'on' || forcePose) return;
       const ctx = context(time);
       const choice = pickSpontaneous(ctx, track.current.mem);
       if (!choice) return;

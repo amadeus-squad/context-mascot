@@ -85,3 +85,14 @@ describe('first restoration (CR-11a)', () => {
     expect(document.querySelector('[aria-live]')?.textContent).toBe(first.text);
   });
 });
+
+describe('preferences (CC-02)', () => {
+  it('mode and voice changes are persisted once committed', () => {
+    render(<Mnemo adapter={createMemoryAdapter({ ...EMPTY_SNAPSHOT })} />);
+    openSettings();
+    fireEvent.click(screen.getByRole('checkbox', { name: /Voix/ }));
+    expect(JSON.parse(localStorage.getItem('mnemo.prefs')!).voice).toBe(true);
+    fireEvent.click(screen.getByRole('radio', { name: /Discret/ }));
+    expect(JSON.parse(localStorage.getItem('mnemo.prefs')!)).toMatchObject({ mode: 'quiet', voice: true });
+  });
+});

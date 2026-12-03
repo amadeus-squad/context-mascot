@@ -2,7 +2,7 @@
 import { z } from 'zod';
 import rawLines from '../content/lines.fr.json';
 import rawRules from '../content/rules.json';
-import type { MnemoAction, MnemoSnapshot, Pose } from './types';
+import { POSES, type MnemoAction, type MnemoSnapshot } from './types';
 
 const actionSchema: z.ZodType<MnemoAction> = z.union([
   // same-origin absolute path only: rejects //host and /\host (protocol-relative after URL parsing)
@@ -16,14 +16,18 @@ const actionSchema: z.ZodType<MnemoAction> = z.union([
 export const lineSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   trigger: z.string().min(1),
-  state: z.enum(['idle', 'talk', 'think', 'point', 'happy', 'sleep']),
+  state: z.enum(POSES),
   text: z.string().min(1).max(140),
   targetSelector: z.string().optional(),
   action: z.object({ label: z.string().min(1).max(32), do: actionSchema }).optional(),
 });
-export type Line = z.infer<typeof lineSchema> & { state: Pose };
+export type Line = z.infer<typeof lineSchema>;
 
-export const linesSchema = z.array(lineSchema).min(40).max(60)
+/** content budget: enough variety without becoming chatty */
+export const MIN_LINES = 40;
+export const MAX_LINES = 60;
+
+export const linesSchema = z.array(lineSchema).min(MIN_LINES).max(MAX_LINES)
   .refine((ls) => new Set(ls.map((l) => l.id)).size === ls.length, 'duplicate line id');
 
 export const ruleConfigSchema = z.object({
@@ -45,13 +49,17 @@ export const ruleConfigSchema = z.object({
 });
 export type RuleConfig = z.infer<typeof ruleConfigSchema>;
 
-export const LINES: readonly Line[] = linesSchema.parse(rawLines) as Line[];
+export const LINES: readonly Line[] = linesSchema.parse(rawLines);
 export const RULES: RuleConfig = ruleConfigSchema.parse(rawRules);
 
 export const linesFor = (trigger: string, lines: readonly Line[] = LINES) => lines.filter((l) => l.trigger === trigger);
 
+/** `{name}` placeholders; the only definition of the syntax (fresh RegExp per use: /g is stateful). */
+const PLACEHOLDER = String.raw`\{(\w+)\}`;
+const placeholders = () => new RegExp(PLACEHOLDER, 'g');
+
 /** Lines whose text has no {placeholder}: those get a pre-recorded voice. */
-export const isStatic = (l: Line) => !/\{\w+\}/.test(l.text);
+export const isStatic = (l: Line) => !placeholders().test(l.text);
 
 const MAP_NAMES: Record<string, string> = { annee: 'du temps', pays: 'du monde', categorie: 'des catégories' };
 
@@ -66,5 +74,5 @@ export function fill(text: string, s: MnemoSnapshot): string {
     percent: String(percent),
     view: s.mapView ? MAP_NAMES[s.mapView] ?? '' : '',
   };
-  return text.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m).replace(/\s{2,}/g, ' ').trim();
+  return text.replace(placeholders(), (m, k: string) => vars[k] ?? m).replace(/\s{2,}/g, ' ').trim();
 }

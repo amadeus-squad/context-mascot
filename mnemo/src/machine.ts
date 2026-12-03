@@ -10,6 +10,7 @@
  *   awake: idle ⇄ bubble(line.state) ; HAPPY overrides for happyMs ; THINK for thinkMs before an answer
  */
 import type { Line } from './content';
+import { isAsleep } from './sleep';
 import type { Mode, Pose } from './types';
 
 export interface Bubble {
@@ -62,8 +63,7 @@ export function initialState(mode: Mode = 'on', snoozeUntil: number | null = nul
   };
 }
 
-export const asleep = (s: Pick<MachineState, 'mode' | 'snoozeUntil'>, now: number) =>
-  s.mode === 'off' || (s.snoozeUntil !== null && s.snoozeUntil > now);
+export { isAsleep };
 
 const quiet = (s: MachineState): MachineState => ({
   ...s, bubble: null, pending: null, thinkUntil: null, menuOpen: false, settingsOpen: false,
@@ -72,11 +72,11 @@ const quiet = (s: MachineState): MachineState => ({
 export function reducer(s: MachineState, e: MachineEvent): MachineState {
   switch (e.type) {
     case 'SAY':
-      if (asleep(s, e.bubble.shownAt) || (e.bubble.spontaneous && s.mode !== 'on')) return s;
+      if (isAsleep(s, e.bubble.shownAt) || (e.bubble.spontaneous && s.mode !== 'on')) return s;
       return { ...s, bubble: e.bubble, pending: null, thinkUntil: null };
     case 'ASK':
       // a user question: always answered (even in "quiet"), after a short think
-      if (asleep(s, e.now)) return s;
+      if (isAsleep(s, e.now)) return s;
       return { ...s, bubble: null, pending: e.bubble, thinkUntil: e.now + e.thinkMs, menuOpen: false };
     case 'DISMISS':
       return { ...s, bubble: null, pending: null, thinkUntil: null };
@@ -88,9 +88,9 @@ export function reducer(s: MachineState, e: MachineEvent): MachineState {
     case 'WAKE':
       return { ...s, mode: s.mode === 'off' ? s.lastAwakeMode : s.mode, snoozeUntil: null };
     case 'TOGGLE_MUTE':
-      return asleep(s, e.now) ? reducer(s, { type: 'WAKE' }) : reducer(s, { type: 'SET_MODE', mode: 'off' });
+      return isAsleep(s, e.now) ? reducer(s, { type: 'WAKE' }) : reducer(s, { type: 'SET_MODE', mode: 'off' });
     case 'HAPPY':
-      if (asleep(s, e.now)) return s;
+      if (isAsleep(s, e.now)) return s;
       return { ...s, happyUntil: e.now + e.ms };
     case 'MENU':
       return { ...s, menuOpen: e.open, settingsOpen: e.open ? false : s.settingsOpen };
@@ -110,11 +110,11 @@ export function reducer(s: MachineState, e: MachineEvent): MachineState {
 
 /** The pose to display. */
 export function poseOf(s: MachineState, now: number): Pose {
-  if (asleep(s, now)) return 'sleep';
+  if (isAsleep(s, now)) return 'sleep';
   if (s.happyUntil !== null && s.happyUntil > now) return 'happy';
   if (s.thinkUntil !== null && s.thinkUntil > now) return 'think';
   if (s.bubble) return s.bubble.line.state === 'idle' || s.bubble.line.state === 'sleep' ? 'talk' : s.bubble.line.state;
   return 'idle';
 }
 
-export const viewOf = (s: MachineState, now: number): 'docked' | 'expanded' => (asleep(s, now) ? 'docked' : 'expanded');
+export const viewOf = (s: MachineState, now: number): 'docked' | 'expanded' => (isAsleep(s, now) ? 'docked' : 'expanded');

@@ -1,7 +1,7 @@
 /** Public types shared by every part of Mnémo. No host knowledge here. */
 
-export type Pose = 'idle' | 'talk' | 'think' | 'point' | 'happy' | 'sleep';
-export const POSES: readonly Pose[] = ['idle', 'talk', 'think', 'point', 'happy', 'sleep'];
+export const POSES = ['idle', 'talk', 'think', 'point', 'happy', 'sleep'] as const;
+export type Pose = (typeof POSES)[number];
 
 /** Where the visitor is in the story (host phases are mapped onto these by the adapter). */
 export type Act = 'gate' | 'discovery' | 'revelation' | 'archive' | 'return' | 'present';

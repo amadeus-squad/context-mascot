@@ -49,6 +49,3 @@ export function savePrefs(p: Prefs): void {
     /* quota or blocked: preferences simply won't persist */
   }
 }
-
-export const isAsleep = (p: Pick<Prefs, 'mode' | 'snoozeUntil'>, now: number) =>
-  p.mode === 'off' || (p.snoozeUntil !== null && p.snoozeUntil > now);

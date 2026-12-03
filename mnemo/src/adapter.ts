@@ -16,7 +16,9 @@ export function createMemoryAdapter(initial: MnemoSnapshot, run?: MnemoAdapter['
     getSnapshot: () => snap,
     subscribe: (l) => {
       listeners.add(l);
-      return () => listeners.delete(l);
+      return () => {
+        listeners.delete(l);
+      };
     },
     set(patch) {
       snap = { ...snap, ...patch };
