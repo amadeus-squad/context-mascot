@@ -19,6 +19,8 @@ import shutil
 from pathlib import Path
 
 from PIL import Image
+import numpy as np
+from scipy import ndimage
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'mnemo' / 'assets'
@@ -45,6 +47,27 @@ def export(img: Image.Image, dest: Path, name: str) -> dict:
     }
 
 
+def find_core(img: Image.Image) -> list[int]:
+    """Centre of the glowing chest orb (brightest cyan blob below the face), canvas px."""
+    a = np.asarray(img).astype(np.int32)
+    r, g, b, al = a[..., 0], a[..., 1], a[..., 2], a[..., 3]
+    zone = np.zeros_like(al, dtype=bool)
+    zone[int(img.height * 0.58): int(img.height * 0.8)] = True
+    for hot in ((g > 200) & (b > 200) & (r > 150), (b > 120) & (g > 110) & (b - r > 45)):
+        hot = hot & (al > 200) & zone
+        lab, n = ndimage.label(ndimage.binary_dilation(hot, iterations=2))
+        if n == 0:
+            continue
+        sizes = ndimage.sum(hot, lab, range(1, n + 1))
+        biggest = 1 + int(np.argmax(sizes))
+        if sizes[biggest - 1] >= 120:
+            break
+    else:
+        return [img.width // 2, int(img.height * 0.7)]
+    cy, cx = ndimage.center_of_mass(hot & (lab == biggest))
+    return [round(cx), round(cy)]
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument('--studio', default=str(Path.home() / 'mnemo-studio'))
@@ -58,8 +81,12 @@ def main() -> None:
 
     first = Image.open(sprites / f'mnemo-{STATES[0]}.png')
     manifest['canvas'] = {'w': first.width, 'h': first.height}
-    manifest['states'] = {s: export(Image.open(sprites / f'mnemo-{s}.png').convert('RGBA'), OUT / 'states', s)
-                          for s in STATES}
+    manifest['states'] = {}
+    for s in STATES:
+        img = Image.open(sprites / f'mnemo-{s}.png').convert('RGBA')
+        entry = export(img, OUT / 'states', s)
+        entry['core'] = find_core(img)
+        manifest['states'][s] = entry
 
     rig = json.loads((layers_dir / 'rig.json').read_text())
     manifest['rig'] = {k: v for k, v in rig.items() if k != 'order'}
@@ -84,7 +111,11 @@ def main() -> None:
     for f in sorted(fx_src.glob('*.webp')) if fx_src.exists() else []:
         (OUT / 'fx').mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, OUT / 'fx' / f.name)
-        manifest['fx'][f.stem] = {'src': f'fx/{f.name}', 'bytes': f.stat().st_size}
+        entry = {'src': f'fx/{f.name}', 'bytes': f.stat().st_size}
+        meta = f.with_suffix('.json')
+        if meta.exists():
+            entry.update(json.loads(meta.read_text()))
+        manifest['fx'][f.stem] = entry
 
     def total(group: dict, key: str) -> int:
         return sum(v.get(key, 0) for v in group.values())

@@ -14,7 +14,11 @@
       "src1x": "states/idle@1x.webp",
       "src2x": "states/idle@2x.webp",
       "bytes1x": 8812,
-      "bytes2x": 13140
+      "bytes2x": 13140,
+      "core": [
+        172,
+        299
+      ]
     },
     "talk": {
       "x": 26,
@@ -24,7 +28,11 @@
       "src1x": "states/talk@1x.webp",
       "src2x": "states/talk@2x.webp",
       "bytes1x": 8972,
-      "bytes2x": 13436
+      "bytes2x": 13436,
+      "core": [
+        112,
+        298
+      ]
     },
     "think": {
       "x": 26,
@@ -34,7 +42,11 @@
       "src1x": "states/think@1x.webp",
       "src2x": "states/think@2x.webp",
       "bytes1x": 8896,
-      "bytes2x": 13216
+      "bytes2x": 13216,
+      "core": [
+        112,
+        297
+      ]
     },
     "point": {
       "x": 14,
@@ -44,7 +56,11 @@
       "src1x": "states/point@1x.webp",
       "src2x": "states/point@2x.webp",
       "bytes1x": 8648,
-      "bytes2x": 12806
+      "bytes2x": 12806,
+      "core": [
+        169,
+        301
+      ]
     },
     "happy": {
       "x": 8,
@@ -54,7 +70,11 @@
       "src1x": "states/happy@1x.webp",
       "src2x": "states/happy@2x.webp",
       "bytes1x": 8880,
-      "bytes2x": 13456
+      "bytes2x": 13456,
+      "core": [
+        134,
+        298
+      ]
     },
     "sleep": {
       "x": 24,
@@ -64,7 +84,11 @@
       "src1x": "states/sleep@1x.webp",
       "src2x": "states/sleep@2x.webp",
       "bytes1x": 7022,
-      "bytes2x": 9448
+      "bytes2x": 9448,
+      "core": [
+        112,
+        300
+      ]
     }
   },
   "rig": {
@@ -293,13 +317,26 @@
       "bytes": 689
     }
   },
-  "fx": {},
+  "fx": {
+    "halo": {
+      "src": "fx/halo.webp",
+      "bytes": 4532,
+      "size": 192
+    },
+    "memory-dust": {
+      "src": "fx/memory-dust.webp",
+      "bytes": 56246,
+      "frames": 24,
+      "fps": 24,
+      "size": 192
+    }
+  },
   "budget": {
     "states1x": 51230,
     "states2x": 75502,
     "layers1x": 16598,
     "layers2x": 25644,
     "svg": 2116,
-    "fx": 0
+    "fx": 60778
   }
 }
