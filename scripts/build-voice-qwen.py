@@ -167,6 +167,7 @@ def main() -> None:
     ap.add_argument('--style', choices=['design', 'ref', 'flat'], default='design',
                     help="design: VoiceDesign with the voice + the line's tone (default); "
                          "ref: Base clone of a reference spoken in that tone; flat: Base clone of the calm reference")
+    ap.add_argument('--toned-only', action='store_true', help='only lines/chunks with a tone (values stay as they are)')
     ap.add_argument('--out', help='write every clip here instead of the project (to listen before replacing)')
     args = ap.parse_args()
 
@@ -260,6 +261,8 @@ def tone_refs(tones: set, wav_dir: Path, torch, sf, Qwen3TTSModel) -> dict:
 def synthesize(jobs: list, args) -> None:
     if args.out:
         jobs = [(cid, text, Path(args.out), tone) for cid, text, _, tone in jobs]
+    if args.toned_only:
+        jobs = [j for j in jobs if j[3]]
     if args.skip_existing:
         jobs = [j for j in jobs if not (j[2] / f'{j[0]}.ogg').exists()]
     if not jobs:

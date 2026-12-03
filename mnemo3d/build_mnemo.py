@@ -8,8 +8,9 @@ previews (stills + one clip per animation) into DIR/previews/.
 Conventions (Blender space: Z up, character faces -Y; glTF export turns it into Y up, facing +Z):
   bones  root > float > {body > core, look > head > {eye_*, eyeArc_*, mouth, feather}, hand_L, hand_R}
   `look` is never animated: the runtime adds pointer tracking there.
-  Materials the runtime drives: M_Core, M_Ring (progress arc, UV.u = angle 0..1 clockwise from top),
-  M_RingTrack, M_Circuit, M_Eye, M_Filament.  memoryProgress is applied at runtime (emission + arc).
+  Export: ONE mesh (MnemoBody) skinned to the bones, one material, UV = (zone, extra) — see merge_parts().
+  The runtime toon shader colours each zone, waves the cape (extra = cape weight), draws the progress arc
+  (extra = ring angle 0..1 clockwise from top) and lights core / ring / circuit / eyes from memoryProgress.
 """
 import math
 import sys
@@ -73,6 +74,7 @@ MAT = {
     'circuit': material('M_Circuit', '#6fe9ff', 0.3, 0, '#46e6ff', 3.0),
     'feather': material('M_Feather', '#d9dbe2', 0.6, 0, None, 0, double=True),
     'filament': material('M_Filament', '#cffaff', 0.3, 0, '#7ff3ff', 5.0),
+    'eyeArc': material('M_EyeArc', '#16bfe0', 0.3, 0, '#14b4dc', 2.0),   # closed / happy eyes, drawn on the white mask
 }
 
 
@@ -342,7 +344,7 @@ def make_eye(side):
     for i in range(13):
         a = math.radians(25 + 130 * i / 12)
         pts.append(tuple(s + n * 0.006 + q @ Vector((0.04 * math.cos(a), 0, 0.036 * math.sin(a) - 0.015))))
-    arc = tube(f'EyeArc{tag}', pts, 0.0062, MAT['eye'])
+    arc = tube(f'EyeArc{tag}', pts, 0.0062, MAT['eyeArc'])
     return [outer, iris, glint], [arc], s
 
 
@@ -719,9 +721,70 @@ arm['mnemo'] = 'Mnémo 3D — clips: ' + ', '.join(c[0] for c in CLIPS)
 
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT / 'mnemo.blend'))
 
+# ---------------------------------------------------------------- one skinned mesh (one draw call)
+# Every rigid part becomes vertices of a single mesh skinned 100 % to its bone. One material; what each
+# vertex is made of goes in its only UV layer, read by the runtime toon shader (Mnemo3D.tsx):
+#   u = zone (KINDS order), v = cape weight 0..1 for the cloth that waves, or the ring angle for M_Ring.
+KINDS = ['M_Cloak', 'M_Inner', 'M_Mask', 'M_Gold', 'M_EyeDeep', 'M_Eye', 'M_Glint', 'M_Mouth', 'M_Dark',
+         'M_Core', 'M_Ring', 'M_RingTrack', 'M_Orbit', 'M_Circuit', 'M_Feather', 'M_Filament', 'M_EyeArc']
+ON_CLOAK = {'Cloak', 'Circuit'}          # parts glued to the bell: same wave as the cloth under them
+
+
+def cape_weight(name, z):
+    if name in ON_CLOAK:
+        return min(max((0.30 - z) / 0.20, 0.0), 1.0) ** 1.5
+    if name == 'Capelet':
+        return min(max((0.47 - z) / 0.07, 0.0), 1.0) * 0.35
+    return 0.0
+
+
+def merge_parts():
+    bpy.context.view_layer.update()
+    deps = bpy.context.evaluated_depsgraph_get()
+    pieces = []
+    for ob in [o for o in bpy.data.objects if o.parent == arm and o.type == 'MESH']:
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(deps))   # modifiers (solidify) applied
+        me.transform(ob.matrix_world)
+        ring_uv = me.uv_layers.get('UVMap')
+        ring_u = [d.uv[0] for d in ring_uv.data] if ring_uv else None
+        kinds = [KINDS.index(me.materials[pl.material_index].name) for pl in me.polygons]
+        while me.uv_layers:
+            me.uv_layers.remove(me.uv_layers[0])
+        uv = me.uv_layers.new(name='Kind')
+        for pl, k in zip(me.polygons, kinds):
+            for li in pl.loop_indices:
+                z = me.vertices[me.loops[li].vertex_index].co.z
+                extra = ring_u[li] if (KINDS[k] == 'M_Ring' and ring_u) else cape_weight(ob.name, z)
+                uv.data[li].uv = (k, extra)
+        me.materials.clear()
+        part = bpy.data.objects.new(ob.name + '_part', me)
+        col.objects.link(part)
+        vg = part.vertex_groups.new(name=ob.parent_bone)
+        vg.add(range(len(me.vertices)), 1.0, 'REPLACE')
+        pieces.append(part)
+        ob.hide_set(True)
+        ob.hide_render = True
+    bpy.ops.object.select_all(action='DESELECT')
+    for pc in pieces:
+        pc.select_set(True)
+    bpy.context.view_layer.objects.active = pieces[0]
+    bpy.ops.object.join()
+    body = bpy.context.view_layer.objects.active
+    body.name = body.data.name = 'MnemoBody'
+    one = bpy.data.materials.new('M_Mnemo')   # replaced by the toon shader at runtime
+    body.data.materials.append(one)
+    body.parent = arm
+    mod = body.modifiers.new('rig', 'ARMATURE')
+    mod.object = arm
+    return body
+
+
+arm.animation_data.action = None
+body = merge_parts()
+
 # ---------------------------------------------------------------- export
 for ob in bpy.data.objects:
-    ob.select_set(ob == arm or ob.parent == arm)
+    ob.select_set(ob == arm or ob == body)
 bpy.context.view_layer.objects.active = arm
 arm.animation_data.action = actions[0]
 glb = OUT / 'mnemo.glb'
@@ -733,6 +796,7 @@ bpy.ops.export_scene.gltf(
     export_draco_position_quantization=14, export_draco_normal_quantization=10,
     export_draco_texcoord_quantization=12,
     export_cameras=False, export_lights=False, export_extras=True, export_yup=True,
+    export_skins=True, export_def_bones=False, export_texcoords=True, export_normals=True,
 )
 arm.animation_data.action = None
 print(f'GLB {glb} {glb.stat().st_size / 1024:.0f} KB')
