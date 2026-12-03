@@ -2,22 +2,24 @@
  * <Mnemo adapter={...} /> — the only public component.
  * Reads the host through the adapter (read-only), decides when to speak with
  * `rules.ts`, renders with the rig. Its overlay never blocks clicks outside its own box.
+ *
+ * Orchestration only: host tracking, preferences, overlays and target measurement live in hooks.
  */
 // LazyMotion + `m`: only the DOM animation features ship (smaller chunk than `motion.*`)
 import { AnimatePresence, domAnimation, LazyMotion, m as motion } from 'motion/react';
 import { useCallback, useEffect, useId, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { REDUCED_MOTION, SMALL_SCREEN, useLowFps, useMedia } from './env';
 import { fill, isStatic, LINES, RULES, type Line } from './content';
+import { REDUCED_MOTION, SMALL_SCREEN, useLowFps, useMedia } from './env';
+import { useHostTracking } from './hooks/useHostTracking';
+import { useAutoHide, useOutsideClose, useOverlayKeys } from './hooks/useOverlays';
+import { usePrefs } from './hooks/usePrefs';
 import { initialState, isAsleep, poseOf, reducer, viewOf, type Bubble as BubbleData } from './machine';
-import { loadPrefs, savePrefs, type Prefs } from './prefs';
+import { loadPrefs } from './prefs';
 import * as P from './rig/presets';
 import { Rig, type RenderKind } from './rig/Rig';
-import {
-  consumedBy, crossedMilestones, emptyMemory, isBackAndForth, nextLine, pickSpontaneous, postpone, recordShown,
-  SIGNAL_TTL_MS, type RuleContext, type Signal,
-} from './rules';
-import type { MnemoAdapter, MnemoSnapshot, Mode, Pose } from './types';
+import { consumedBy, nextLine, pickSpontaneous, postpone, recordShown } from './rules';
+import type { MnemoAdapter, Mode, Pose } from './types';
 import { Bubble } from './ui/Bubble';
 import { Highlight, useTarget } from './ui/Highlight';
 import { Menu, Settings, type MenuChoice } from './ui/Menu';
@@ -34,13 +36,17 @@ export interface MnemoProps {
   say?: { lineId: string; nonce: number } | null;
 }
 
-const isEditable = (t: EventTarget | null) =>
-  t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+const TICK_MS = 500;
+/** mascot width in CSS px: [docked, expanded] × [small screen, normal] */
+const SIZE = { docked: { small: 46, normal: 56 }, expanded: { small: 96, normal: 128 } } as const;
 
 export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
   const snap = useSyncExternalStore(adapter.subscribe, adapter.getSnapshot, adapter.getSnapshot);
-  const [prefs, setPrefs] = useState<Prefs>(() => loadPrefs());
-  const [m, dispatch] = useReducer(reducer, undefined, () => initialState(prefs.mode, prefs.snoozeUntil));
+  const [m, dispatch] = useReducer(reducer, undefined, () => {
+    const saved = loadPrefs();
+    return initialState(saved.mode, saved.snoozeUntil);
+  });
+  const { prefs, setVoice } = usePrefs(m.mode, m.snoozeUntil);
   const [now, setNow] = useState(() => Date.now());
   const [burst, setBurst] = useState(0);
   const [hold, setHold] = useState(false);
@@ -50,96 +56,18 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   /** an overlay that closes under the keyboard focus hands it back to the mascot */
-  const refocus = () => buttonRef.current?.focus();
+  const refocus = useCallback(() => buttonRef.current?.focus(), []);
 
   const render: RenderKind = forceRender ?? (reduced || snap.renderMode === 'text' ? 'static' : snap.renderMode === 'light' ? 'images' : 'rig');
   const still = render === 'static';
   const sleeping = isAsleep(m, now);
 
-  // ---- persist preferences -------------------------------------------------
-  // updaters stay pure; one effect owns the write (StrictMode may replay updaters)
-  useEffect(() => {
-    setPrefs((p) => (p.mode === m.mode && p.snoozeUntil === m.snoozeUntil ? p : { ...p, mode: m.mode, snoozeUntil: m.snoozeUntil }));
-  }, [m.mode, m.snoozeUntil]);
-  useEffect(() => savePrefs(prefs), [prefs]);
-  const setVoice = (voice: boolean) => setPrefs((p) => ({ ...p, voice }));
-
-  // ---- context tracking (refs: no re-render) --------------------------------
-  const track = useRef({
-    lastInput: Date.now(),
-    sceneStart: Date.now(),
-    routeStart: Date.now(),
-    detailStart: 0,
-    history: [] as [string, number][],
-    signals: new Map<Signal, number>(),
-    mem: emptyMemory(),
-    prev: null as MnemoSnapshot | null,
-  });
-
-  useEffect(() => {
-    const t = track.current;
-    const p = t.prev;
-    const time = Date.now();
-    if (!p || p.route !== snap.route) {
-      t.routeStart = time;
-      t.history = [...t.history.slice(-11), [snap.route, time]];
-    }
-    if (!p || p.scene !== snap.scene) t.sceneStart = time;
-    if (snap.detail !== 'none' && (!p || p.detail === 'none')) t.detailStart = time;
-    if (snap.detail === 'none') t.detailStart = 0;
-    if (p && p.detail === 'book' && snap.detail !== 'book') t.signals.set('bookClosed', time);
-    if (p && snap.restored > p.restored) {
-      t.signals.set('restored', time);
-      if (p.restored === 0) t.signals.set('restored.first', time);
-      const before = p.total > 0 ? p.restored / p.total : 0;
-      const after = snap.total > 0 ? snap.restored / snap.total : 0;
-      for (const s of crossedMilestones(before, after)) t.signals.set(s, time);
-      dispatch({ type: 'HAPPY', now: time, ms: RULES.happyMs });
-      setBurst((b) => b + 1);
-    }
-    t.prev = snap;
-  }, [snap]);
-
-  // user input = "busy"; messages yield to the user
-  useEffect(() => {
-    const mark = () => {
-      track.current.lastInput = Date.now();
-    };
-    const evs = ['pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
-    evs.forEach((e) => window.addEventListener(e, mark, { passive: true, capture: true }));
-    let lastMove = 0;
-    const move = () => {
-      const t = Date.now();
-      if (t - lastMove > 500) {
-        lastMove = t;
-        mark();
-      }
-    };
-    window.addEventListener('pointermove', move, { passive: true });
-    return () => {
-      evs.forEach((e) => window.removeEventListener(e, mark, { capture: true }));
-      window.removeEventListener('pointermove', move);
-    };
-  }, []);
-
-  // low-FPS probe (full mode only, visible time only)
+  // ---- host context ----------------------------------------------------------------
   const lowFps = useLowFps(render === 'rig');
-
-  const context = useCallback((time: number): RuleContext => {
-    const t = track.current;
-    for (const [s, at] of t.signals) if (time - at > SIGNAL_TTL_MS) t.signals.delete(s);
-    return {
-      snap,
-      now: time,
-      idleMs: time - t.lastInput,
-      sceneMs: time - t.sceneStart,
-      routeMs: time - t.routeStart,
-      detailMs: t.detailStart ? time - t.detailStart : 0,
-      signals: t.signals,
-      backAndForth: isBackAndForth(t.history, time),
-      lowFps,
-    };
-  }, [snap, lowFps]);
+  const { track, context } = useHostTracking(snap, lowFps, (time) => {
+    dispatch({ type: 'HAPPY', now: time, ms: RULES.happyMs });
+    setBurst((b) => b + 1);
+  });
 
   const makeBubble = useCallback((line: Line, trigger: string, spontaneous: boolean, time: number): BubbleData => ({
     line, trigger, spontaneous, shownAt: time, text: fill(line.text, snap),
@@ -153,28 +81,20 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
       setNow(time);
       dispatch({ type: 'TICK', now: time });
       if (busy || isAsleep(m, time) || m.mode !== 'on' || forcePose) return;
-      const ctx = context(time);
-      const choice = pickSpontaneous(ctx, track.current.mem);
+      const choice = pickSpontaneous(context(time), track.current.mem);
       if (!choice) return;
       const t = track.current;
       t.mem = recordShown(t.mem, choice.trigger, time, true);
       for (const s of consumedBy(choice.trigger)) t.signals.delete(s);
       dispatch({ type: 'SAY', bubble: makeBubble(choice.line, choice.trigger, true, time) });
-    }, 500);
+    }, TICK_MS);
     return () => clearInterval(id);
-  }, [busy, m, context, makeBubble, forcePose]);
+  }, [busy, m, context, makeBubble, forcePose, track]);
 
-  // ---- voice ------------------------------------------------------------------
+  // ---- voice + auto-hide (after reading time or after the voice; paused while hovered/focused)
   const voiceLine = m.bubble && prefs.voice && !sleeping && isStatic(m.bubble.line) ? m.bubble.line.id : null;
   const voice = useVoice(voiceLine, prefs.voice);
-
-  // auto-hide: after reading time (or after the voice), paused while hovered/focused
-  useEffect(() => {
-    if (!m.bubble || hold || voice.speaking) return;
-    const ms = Math.max(m.bubble.spontaneous ? 6500 : 9000, m.bubble.text.length * 75);
-    const id = setTimeout(() => dispatch({ type: 'DISMISS' }), ms);
-    return () => clearTimeout(id);
-  }, [m.bubble, hold, voice.speaking]);
+  useAutoHide(m.bubble, hold || voice.speaking, dispatch);
 
   // ---- user questions -----------------------------------------------------------
   const ask = (trigger: string) => {
@@ -224,39 +144,8 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
   };
   useEffect(() => adapter.onSummon?.(() => summonRef.current()), [adapter]);
 
-  // ---- keyboard: M mute/wake, Esc close ------------------------------------------
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
-      if ((e.key === 'm' || e.key === 'M') && !isEditable(e.target)) {
-        dispatch({ type: 'TOGGLE_MUTE', now: Date.now() });
-      } else if (e.key === 'Escape') {
-        if (m.settingsOpen) {
-          dispatch({ type: 'SETTINGS', open: false });
-          refocus();
-        } else if (m.menuOpen) {
-          dispatch({ type: 'MENU', open: false });
-          refocus();
-        } else if (m.bubble || m.pending) {
-          dispatch({ type: 'DISMISS' });
-        }
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [m.settingsOpen, m.menuOpen, m.bubble, m.pending]);
-
-  // close menu / settings on outside click (never prevents the click itself)
-  useEffect(() => {
-    if (!m.menuOpen && !m.settingsOpen) return;
-    const onDown = (e: PointerEvent) => {
-      if (rootRef.current?.contains(e.target as Node)) return;
-      dispatch({ type: 'MENU', open: false });
-      dispatch({ type: 'SETTINGS', open: false });
-    };
-    window.addEventListener('pointerdown', onDown, true);
-    return () => window.removeEventListener('pointerdown', onDown, true);
-  }, [m.menuOpen, m.settingsOpen]);
+  useOverlayKeys(m, dispatch, refocus);
+  useOutsideClose(m.menuOpen || m.settingsOpen, rootRef, dispatch);
 
   // ---- derive what to draw -----------------------------------------------------------
   const target = m.bubble?.line.state === 'point' ? m.bubble.line.targetSelector ?? null : null;
@@ -269,7 +158,7 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
   const view = forcePose === 'sleep' ? 'docked' : forcePose ? 'expanded' : viewOf(m, now);
   const progress = snap.total > 0 ? snap.restored / snap.total : 0;
   const mouth = pose !== 'talk' ? null : voice.viseme !== null ? voice.viseme : m.bubble ? 'loop' : 0;
-  const size = view === 'docked' ? (small ? 46 : 56) : small ? 96 : 128;
+  const size = SIZE[view][small ? 'small' : 'normal'];
   const percent = Math.round(progress * 100);
   const label = sleeping
     ? 'Mnémo dort. Activer pour le réveiller.'
