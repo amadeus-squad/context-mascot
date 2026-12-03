@@ -7,6 +7,7 @@
 import { AnimatePresence, domAnimation, LazyMotion, m as motion } from 'motion/react';
 import { useCallback, useEffect, useId, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
+import { REDUCED_MOTION, SMALL_SCREEN, useLowFps, useMedia } from './env';
 import { fill, isStatic, LINES, RULES, type Line } from './content';
 import { asleep, initialState, poseOf, reducer, viewOf, type Bubble as BubbleData } from './machine';
 import { loadPrefs, savePrefs, type Prefs } from './prefs';
@@ -32,15 +33,6 @@ export interface MnemoProps {
   say?: { lineId: string; nonce: number } | null;
 }
 
-const reducedQuery = '(prefers-reduced-motion: reduce)';
-const subscribeMedia = (q: string) => (cb: () => void) => {
-  const mq = window.matchMedia?.(q);
-  mq?.addEventListener('change', cb);
-  return () => mq?.removeEventListener('change', cb);
-};
-const getMedia = (q: string) => () => window.matchMedia?.(q).matches ?? false;
-const useMedia = (q: string) => useSyncExternalStore(subscribeMedia(q), getMedia(q), () => false);
-
 const isEditable = (t: EventTarget | null) =>
   t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
@@ -51,9 +43,8 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
   const [now, setNow] = useState(() => Date.now());
   const [burst, setBurst] = useState(0);
   const [hold, setHold] = useState(false);
-  const [lowFps, setLowFps] = useState(false);
-  const reduced = useMedia(reducedQuery);
-  const small = useMedia('(max-width: 640px)');
+  const reduced = useMedia(REDUCED_MOTION);
+  const small = useMedia(SMALL_SCREEN);
   const uid = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -133,23 +124,8 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
     };
   }, []);
 
-  // low-FPS probe (full mode only, 3 s, once)
-  useEffect(() => {
-    if (render !== 'rig') return;
-    let frames = 0;
-    let raf = 0;
-    const start = performance.now();
-    const step = (t: number) => {
-      frames++;
-      if (t - start < 3000) raf = requestAnimationFrame(step);
-      else if ((frames * 1000) / (t - start) < 40) setLowFps(true);
-    };
-    const delay = setTimeout(() => (raf = requestAnimationFrame(step)), 4000);
-    return () => {
-      clearTimeout(delay);
-      cancelAnimationFrame(raf);
-    };
-  }, [render]);
+  // low-FPS probe (full mode only, visible time only)
+  const lowFps = useLowFps(render === 'rig');
 
   const context = useCallback((time: number): RuleContext => {
     const t = track.current;

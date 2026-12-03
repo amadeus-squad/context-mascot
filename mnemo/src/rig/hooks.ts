@@ -63,20 +63,38 @@ export function useBlink(enabled: boolean): MotionValue<number> {
       lid.set(0);
       return;
     }
-    let t: ReturnType<typeof setTimeout>;
+    // every await is followed by a cancellation check: a pose change or unmount mid-blink
+    // must not reschedule a loop nobody can clear
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let pause: ReturnType<typeof setTimeout> | undefined;
+    let anim: ReturnType<typeof animate> | undefined;
+    const shut = async () => {
+      anim = animate(lid, [0, 1, 0], { duration: 0.12, ease: 'easeInOut' });
+      await anim;
+    };
     const blink = async () => {
-      await animate(lid, [0, 1, 0], { duration: 0.12, ease: 'easeInOut' });
+      await shut();
+      if (cancelled) return;
       if (Math.random() < 0.2) {
-        await new Promise((r) => setTimeout(r, 140));
-        await animate(lid, [0, 1, 0], { duration: 0.12, ease: 'easeInOut' });
+        await new Promise<void>((r) => { pause = setTimeout(r, 140); });
+        if (cancelled) return;
+        await shut();
+        if (cancelled) return;
       }
       schedule();
     };
     const schedule = () => {
-      t = setTimeout(blink, 3000 + Math.random() * 3000);
+      if (!cancelled) timer = setTimeout(blink, 3000 + Math.random() * 3000);
     };
     schedule();
-    return () => clearTimeout(t);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      clearTimeout(pause);
+      anim?.stop();
+      lid.set(0);
+    };
   }, [enabled, lid]);
   return lid;
 }

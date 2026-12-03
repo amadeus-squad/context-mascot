@@ -45,7 +45,8 @@ export function Rig({ pose, progress, render, size, mouth, lean, burst }: RigPro
   const useLayers = render === 'rig' && (pose === 'idle' || pose === 'talk');
   const gaze = useLookAt(ref, render === 'rig');
   const lid = useBlink(useLayers);
-  const viseme = useMouthLoop(mouth);
+  // the mouth is only drawn by the layers: no 5.5 Hz timer in images/static modes
+  const viseme = useMouthLoop(useLayers ? mouth : null);
 
   const box = (b: Box): CSSProperties => ({
     position: 'absolute', left: b.x * k, top: b.y * k, width: b.w * k, height: b.h * k,
