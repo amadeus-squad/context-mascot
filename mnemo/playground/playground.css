@@ -1,4 +1,4 @@
-/* Host-like tokens so the playground looks like Humanity Archive */
+/* Host-like dark tokens for the playground */
 :root {
   --ha-bg: #05070f; --ha-bg-2: #0b1030; --ha-surface: rgba(10, 14, 33, 0.92); --ha-surface-2: rgba(20, 27, 60, 0.85);
   --ha-surface-solid: #0b1030; --ha-line: rgba(255, 255, 255, 0.14); --ha-text: #eef2ff; --ha-text-muted: #a9b3d8;

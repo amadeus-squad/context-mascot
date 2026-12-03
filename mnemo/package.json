@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Mnémo — context-aware, silenceable mascot module for Humanity Archive",
+  "description": "Mnémo — context-aware, silenceable 2D mascot module (React)",
   "main": "src/index.ts",
   "scripts": {
     "dev": "vite --config playground/vite.config.ts",

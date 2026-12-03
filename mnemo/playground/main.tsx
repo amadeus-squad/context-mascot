@@ -1,4 +1,4 @@
-/** Playground: a fake Humanity Archive store to demo every state, mode and rule of Mnémo. */
+/** Playground: a fake host store to demo every state, mode and rule of Mnémo. */
 import { StrictMode, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createMemoryAdapter, EMPTY_SNAPSHOT } from '../src/adapter';

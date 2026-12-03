@@ -1,6 +1,6 @@
 /**
- * The adapter contract. A host implements `MnemoAdapter` in ONE file (see
- * `host/humanity-archive/mnemoAdapter.ts`); Mnémo never imports host code.
+ * The adapter contract. A host implements `MnemoAdapter` in ONE file (the playground's
+ * fake store is an example); Mnémo never imports host code.
  * Everything here is read-only except `run`, which is only called after a
  * user click on a bubble action button.
  */
