@@ -40,6 +40,8 @@ export interface MnemoAdapter {
   subscribe(listener: () => void): () => void;
   /** Optional: perform a host action. Without it, action buttons are hidden. */
   run?(action: MnemoAction): void;
+  /** Optional: the host asks Mnémo to come forward (e.g. a toolbar button). Returns an unsubscribe. */
+  onSummon?(listener: () => void): () => void;
 }
 
 export type Mode = 'on' | 'quiet' | 'off';

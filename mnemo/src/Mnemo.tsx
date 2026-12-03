@@ -241,6 +241,14 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
     dispatch({ type: 'MENU', open: !m.menuOpen });
   };
 
+  // host "summon" (toolbar button / shortcut): wake if needed and open the menu
+  const summonRef = useRef(() => {});
+  summonRef.current = () => {
+    if (sleeping) dispatch({ type: 'WAKE' });
+    dispatch({ type: 'MENU', open: true });
+  };
+  useEffect(() => adapter.onSummon?.(() => summonRef.current()), [adapter]);
+
   // ---- keyboard: M mute/wake, Esc close ------------------------------------------
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
