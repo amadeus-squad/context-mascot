@@ -1,0 +1,302 @@
+/* Mnémo — reads the host tokens (--ha-*) with fallbacks. Transform/opacity animations only. */
+.mnemo-root {
+  --mnemo-cyan: var(--ha-accent, #7fe7ff);
+  --mnemo-ink: var(--ha-accent-ink, #03131a);
+  --mnemo-surface: var(--ha-surface-solid, #0b1030);
+  --mnemo-surface-2: var(--ha-surface-2, rgba(20, 27, 60, 0.95));
+  --mnemo-line: var(--ha-line, rgba(255, 255, 255, 0.14));
+  --mnemo-text: var(--ha-text, #eef2ff);
+  --mnemo-muted: var(--ha-text-muted, #a9b3d8);
+  --mnemo-radius: var(--ha-radius, 16px);
+  --mnemo-radius-sm: var(--ha-radius-sm, 10px);
+  --mnemo-font: var(--ha-font, system-ui, sans-serif);
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none; /* never blocks the page: only Mnémo's own boxes take clicks */
+  font-family: var(--mnemo-font);
+  contain: layout style;
+}
+
+.mnemo-dock {
+  position: absolute;
+  inset-inline-end: clamp(10px, 2vw, 20px);
+  inset-block-end: clamp(10px, 2vw, 18px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.mnemo-root .mnemo-mascot,
+.mnemo-root .mnemo-bubble,
+.mnemo-root .mnemo-menu,
+.mnemo-root .mnemo-settings,
+.mnemo-root .mnemo-btn {
+  pointer-events: auto;
+}
+
+/* ---- the mascot button --------------------------------------------------- */
+.mnemo-root .mnemo-mascot {
+  appearance: none;
+  border: 0;
+  margin: 0;
+  padding: 4px;
+  background: none;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.mnemo-root .mnemo-mascot:focus-visible,
+.mnemo-root .mnemo-btn:focus-visible,
+.mnemo-root .mnemo-menu__item:focus-visible,
+.mnemo-root .mnemo-settings input:focus-visible {
+  outline: 3px solid var(--mnemo-cyan);
+  outline-offset: 3px;
+}
+.mnemo-root--docked .mnemo-mascot {
+  background: var(--mnemo-surface);
+  border: 1px solid var(--mnemo-line);
+  padding: 6px 8px 2px;
+  border-radius: 999px;
+  opacity: 0.92;
+}
+.mnemo-root--docked .mnemo-rig { overflow: visible; }
+
+.mnemo-rig {
+  position: relative;
+  pointer-events: none;
+}
+.mnemo-lean,
+.mnemo-float,
+.mnemo-hops,
+.mnemo-layer-stack,
+.mnemo-body,
+.mnemo-head,
+.mnemo-head-inner,
+.mnemo-eyes,
+.mnemo-feather {
+  position: absolute;
+  inset: 0;
+}
+.mnemo-lean { transform-origin: 50% 90%; }
+.mnemo-l,
+.mnemo-state-img,
+.mnemo-halo {
+  position: absolute;
+  max-width: none;
+  user-select: none;
+  will-change: transform, opacity;
+}
+.mnemo-l--eyelids { transform: scaleY(0); }
+
+.mnemo-shadow {
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: -2%;
+  height: 5%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.55), transparent);
+}
+.mnemo-rig--images .mnemo-shadow { background: rgba(0, 0, 0, 0.28); }
+
+.mnemo-ring-wrap { position: absolute; pointer-events: none; }
+.mnemo-ring-wrap svg,
+.mnemo-orbit-wrap { position: absolute; inset: 0; }
+.mnemo-rig--rig .mnemo-ring-wrap { mix-blend-mode: plus-lighter; }
+.mnemo-rig--images .mnemo-ring-wrap circle { filter: none; }
+.mnemo-mouth-wrap { position: absolute; line-height: 0; }
+.mnemo-pose--sleep .mnemo-ring-wrap { opacity: 0.45; }
+
+.mnemo-dust {
+  position: absolute;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  mix-blend-mode: plus-lighter;
+  animation-name: mnemo-dust;
+  animation-timing-function: steps(var(--mnemo-dust-frames, 24));
+  animation-fill-mode: forwards;
+}
+@keyframes mnemo-dust {
+  from { background-position: 0 0; }
+  to { background-position: 100% 0; }
+}
+
+.mnemo-zzz {
+  position: absolute;
+  color: var(--mnemo-cyan);
+  font-weight: 700;
+  line-height: 1;
+}
+.mnemo-zzz span {
+  position: absolute;
+  opacity: 0;
+  animation: mnemo-z 3.6s ease-in-out infinite;
+}
+.mnemo-zzz span:nth-child(2) { animation-delay: 1.2s; font-size: 0.8em; }
+.mnemo-zzz span:nth-child(3) { animation-delay: 2.4s; font-size: 0.65em; }
+@keyframes mnemo-z {
+  0% { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(14px, -26px); }
+}
+
+/* ---- target highlight -------------------------------------------------------- */
+.mnemo-highlight {
+  position: fixed;
+  pointer-events: none;
+  border-radius: var(--mnemo-radius-sm);
+  outline: 2px dashed var(--mnemo-cyan);
+  outline-offset: 0;
+  box-shadow: 0 0 0 4px rgba(127, 231, 255, 0.16), 0 0 18px rgba(127, 231, 255, 0.45);
+  animation: mnemo-pulse 1.8s ease-in-out infinite;
+}
+.mnemo-highlight--still { animation: none; box-shadow: none; }
+@keyframes mnemo-pulse {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+/* ---- bubble -------------------------------------------------------------------- */
+.mnemo-root .mnemo-bubble {
+  max-width: min(320px, calc(100vw - 32px));
+  background: var(--mnemo-surface);
+  color: var(--mnemo-text);
+  border: 1px solid rgba(127, 231, 255, 0.35);
+  border-radius: var(--mnemo-radius);
+  padding: 12px 14px 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  position: relative;
+  margin-inline-end: 24px;
+}
+.mnemo-root .mnemo-bubble::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 34px;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: var(--mnemo-surface);
+  border-right: 1px solid rgba(127, 231, 255, 0.35);
+  border-bottom: 1px solid rgba(127, 231, 255, 0.35);
+  transform: rotate(45deg);
+}
+.mnemo-bubble__text {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+.mnemo-bubble__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.mnemo-dots { margin: 0; font-size: 1.4rem; letter-spacing: 2px; color: var(--mnemo-cyan); }
+.mnemo-dots span { animation: mnemo-dot 1.2s ease-in-out infinite; }
+.mnemo-dots span:nth-child(2) { animation-delay: 0.2s; }
+.mnemo-dots span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes mnemo-dot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+
+.mnemo-root .mnemo-btn {
+  appearance: none;
+  font: inherit;
+  font-size: 0.85rem;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--mnemo-line);
+  background: var(--mnemo-surface-2);
+  color: var(--mnemo-text);
+  cursor: pointer;
+}
+.mnemo-root .mnemo-btn:hover { border-color: var(--mnemo-cyan); }
+.mnemo-root .mnemo-btn--primary {
+  background: var(--mnemo-cyan);
+  color: var(--mnemo-ink);
+  border-color: var(--mnemo-cyan);
+  font-weight: 600;
+}
+.mnemo-root .mnemo-btn--icon { padding: 4px 10px; }
+.mnemo-root .mnemo-btn--tiny { font-size: 0.75rem; min-height: 26px; padding: 2px 10px; opacity: 0.85; }
+
+/* ---- menu + settings --------------------------------------------------------------- */
+.mnemo-root .mnemo-menu,
+.mnemo-root .mnemo-settings {
+  background: var(--mnemo-surface);
+  color: var(--mnemo-text);
+  border: 1px solid var(--mnemo-line);
+  border-radius: var(--mnemo-radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.mnemo-root .mnemo-menu {
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  min-width: 200px;
+}
+.mnemo-root .mnemo-menu__item {
+  display: block;
+  width: 100%;
+  text-align: start;
+  font: inherit;
+  font-size: 0.92rem;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: var(--mnemo-radius-sm);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.mnemo-root .mnemo-menu__item:hover,
+.mnemo-root .mnemo-menu__item:focus-visible { background: rgba(127, 231, 255, 0.12); }
+
+.mnemo-root .mnemo-settings {
+  padding: 12px 14px;
+  width: min(300px, calc(100vw - 32px));
+  font-size: 0.9rem;
+}
+.mnemo-root .mnemo-settings fieldset { border: 0; margin: 0 0 8px; padding: 0; }
+.mnemo-root .mnemo-settings legend { font-weight: 700; margin-bottom: 6px; }
+.mnemo-radio,
+.mnemo-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 4px 0;
+  cursor: pointer;
+}
+.mnemo-radio small { color: var(--mnemo-muted); }
+.mnemo-radio input,
+.mnemo-check input { accent-color: var(--mnemo-cyan); margin-top: 3px; }
+.mnemo-settings__keys { color: var(--mnemo-muted); font-size: 0.8rem; margin: 8px 0; }
+.mnemo-root .mnemo-settings kbd {
+  font: inherit;
+  padding: 0 5px;
+  border: 1px solid var(--mnemo-line);
+  border-radius: 4px;
+}
+
+.mnemo-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* light mode: no blend modes, no glow shadows */
+.mnemo-root--images .mnemo-bubble,
+.mnemo-root--images .mnemo-menu,
+.mnemo-root--images .mnemo-settings { box-shadow: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mnemo-zzz span,
+  .mnemo-dots span,
+  .mnemo-highlight { animation: none; }
+  .mnemo-zzz span:first-child { opacity: 0.8; }
+}
