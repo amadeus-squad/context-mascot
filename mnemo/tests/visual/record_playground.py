@@ -30,7 +30,7 @@ with sync_playwright() as p:
     for pose in ['think', 'point', 'happy', 'talk', 'idle']:
         btn(pose).click(); wait(1300)
     btn('Auto').first.click(); wait(400)
-    pg.get_by_role('button', name='Mnémo', exact=False).last.click(); wait(900)   # menu
+    pg.get_by_role('button', name='Cosette', exact=False).last.click(); wait(900)   # menu
     pg.get_by_role('menuitem', name='Qui es-tu ?').click(); wait(3200)
     pg.keyboard.press('Escape'); wait(600)
     pg.locator('body').click(position={'x': 600, 'y': 650}); wait(200)

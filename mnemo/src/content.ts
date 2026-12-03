@@ -13,11 +13,16 @@ const actionSchema: z.ZodType<MnemoAction> = z.union([
   z.object({ type: z.literal('setRenderMode'), mode: z.enum(['full', 'light', 'text']) }),
 ]);
 
+export const TONES = ['accueil', 'guide', 'emerveille', 'mystere', 'joie', 'emu', 'rassurant', 'complice',
+  'chuchote', 'reveil', 'enthousiaste'] as const;
+
 export const lineSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   trigger: z.string().min(1),
   state: z.enum(POSES),
   text: z.string().min(1).max(140),
+  /** how the line is spoken (scripts/build-voice-qwen.py TONES): voice only, the bubble ignores it */
+  tone: z.enum(TONES).optional(),
   targetSelector: z.string().optional(),
   action: z.object({ label: z.string().min(1).max(32), do: actionSchema }).optional(),
 });
@@ -59,21 +64,24 @@ export type RuleConfig = z.infer<typeof ruleConfigSchema>;
 export const LINES: readonly Line[] = linesSchema.parse(rawLines);
 export const RULES: RuleConfig = ruleConfigSchema.parse(rawRules);
 
+/** The mascot's name, as shown and spoken (code identifiers keep `Mnemo`). */
+export const NAME = 'Cosette';
+
 export const linesFor = (trigger: string, lines: readonly Line[] = LINES) => lines.filter((l) => l.trigger === trigger);
 
 /** `{name}` placeholders; the only definition of the syntax (fresh RegExp per use: /g is stateful). */
-const PLACEHOLDER = String.raw`\{(\w+)\}`;
+export const PLACEHOLDER = String.raw`\{(\w+)\}`;
 const placeholders = () => new RegExp(PLACEHOLDER, 'g');
 
 /** Lines whose text has no {placeholder}: those get a pre-recorded voice. */
 export const isStatic = (l: Line) => !placeholders().test(l.text);
 
-const MAP_NAMES: Record<string, string> = { annee: 'du temps', pays: 'du monde', categorie: 'des catégories' };
+export const MAP_NAMES: Record<string, string> = { annee: 'du temps', pays: 'du monde', categorie: 'des catégories' };
 
-/** Fill {filter} {title} {restored} {total} {percent} {view} from the host snapshot. */
-export function fill(text: string, s: MnemoSnapshot): string {
+/** Values of {filter} {title} {restored} {total} {percent} {view} for a host snapshot. */
+export function fillVars(s: MnemoSnapshot): Record<string, string> {
   const percent = s.total > 0 ? Math.round((s.restored / s.total) * 100) : 0;
-  const vars: Record<string, string> = {
+  return {
     filter: s.filterLabel ?? 'de l’Archive',
     title: s.selected?.title ?? s.lastRestoredTitle ?? 'ce souvenir',
     restored: String(s.restored),
@@ -81,5 +89,10 @@ export function fill(text: string, s: MnemoSnapshot): string {
     percent: String(percent),
     view: s.mapView ? MAP_NAMES[s.mapView] ?? '' : '',
   };
+}
+
+/** Fill the placeholders from the host snapshot. */
+export function fill(text: string, s: MnemoSnapshot): string {
+  const vars = fillVars(s);
   return text.replace(placeholders(), (m, k: string) => vars[k] ?? m).replace(/\s{2,}/g, ' ').trim();
 }

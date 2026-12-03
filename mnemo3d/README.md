@@ -1,6 +1,6 @@
-# Mnémo 3D
+# Cosette 3D
 
-Modèle, rig et animations de Mnémo, entièrement générés par script dans Blender (reproductible).
+Modèle, rig et animations de Cosette, entièrement générés par script dans Blender (reproductible).
 
 ```bash
 blender -b --factory-startup -P build_mnemo.py -- --out .          # mnemo.blend + mnemo.glb

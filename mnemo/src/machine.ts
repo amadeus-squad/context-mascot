@@ -20,6 +20,8 @@ export interface Bubble {
   trigger: string;
   spontaneous: boolean;
   shownAt: number;
+  /** what the voice says, frozen with the text (voice/parts.ts); null or absent = no voice */
+  voice?: string | null;
 }
 
 export interface MachineState {

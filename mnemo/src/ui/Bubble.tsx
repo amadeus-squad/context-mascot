@@ -1,4 +1,5 @@
 import { AnimatePresence, m as motion } from 'motion/react';
+import { NAME } from '../content';
 import type { Bubble as BubbleData } from '../machine';
 
 export interface BubbleProps {
@@ -40,7 +41,7 @@ export function Bubble({ bubble, thinking, still, canRun, onOk, onLater, onMute,
                   <button type="button" className="mnemo-btn" onClick={onLater}>Plus tard</button>
                 )}
                 <button type="button" className="mnemo-btn mnemo-btn--icon" onClick={onMute}
-                  aria-label="Rendre Mnémo muet" title="Rendre Mnémo muet (touche M)">
+                  aria-label={`Rendre ${NAME} muette`} title={`Rendre ${NAME} muette (touche M)`}>
                   <span aria-hidden="true">🔕</span>
                 </button>
               </div>

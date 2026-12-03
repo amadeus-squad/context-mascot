@@ -1,0 +1,6 @@
+{
+  "maxNumber": 100,
+  "titles": ["ce souvenir", "CRISPR-Cas9", "Le télescope James Webb", "Le vaccin à ARN messager", "La fusion à ITER", "Le Web ouvert"],
+  "filters": ["de l’Archive", "Santé"],
+  "views": ["du temps", "du monde", "des catégories"]
+}

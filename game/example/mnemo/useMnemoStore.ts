@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import type { Line } from "./lines";
 
 export type MnemoClip = "idle" | "talk" | "think" | "point" | "celebrate" | "sleep" | "wake" | "appear" | "disappear";
 export type MnemoPhase = "hidden" | "following";
@@ -9,6 +10,8 @@ export const FIND_MODE = false;
 
 export interface Bubble {
   text: string;
+  /** voice clip ids played in a row, null = text only */
+  voice: string[] | null;
   id: number;
   /** spontaneous lines can be silenced with M; answers to the player always show */
   spontaneous: boolean;
@@ -40,7 +43,7 @@ interface MnemoState {
   requestTalk: () => void;
   setPhase: (p: MnemoPhase) => void;
   collect: (i: number) => void;
-  say: (text: string, spontaneous?: boolean) => void;
+  say: (line: Line, spontaneous?: boolean) => void;
   dismiss: () => void;
   toggleQuiet: () => void;
   setWarmth: (w: number) => void;
@@ -60,9 +63,9 @@ export const useMnemoStore = create<MnemoState>((set, get) => ({
   requestTalk: () => set({ talkRequests: get().talkRequests + 1 }),
   setPhase: (phase) => set({ phase }),
   collect: (i) => set({ collected: get().collected.map((c, k) => c || k === i) }),
-  say: (text, spontaneous = true) => {
+  say: (line, spontaneous = true) => {
     if (spontaneous && get().quiet) return;
-    set({ bubble: { text, id: nextId++, spontaneous } });
+    set({ bubble: { text: line.text, voice: line.voice, id: nextId++, spontaneous } });
   },
   dismiss: () => set({ bubble: null }),
   toggleQuiet: () => set({ quiet: !get().quiet }),

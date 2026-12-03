@@ -1,10 +1,19 @@
 import { useEffect } from "react";
 import { LINES } from "./lines";
+import { useVoiceSync } from "./voice";
 import { progressOf, useMnemoStore } from "./useMnemoStore";
 import "./mnemo.css";
 
 const R = 9;
 const C = 2 * Math.PI * R;
+
+/** « Muette » ↔ « Bavarde » (M key or button): silenced first, so the voice never starts "je me tais" */
+function toggleQuiet() {
+  const st = useMnemoStore.getState();
+  const goingQuiet = !st.quiet;
+  st.toggleQuiet();
+  st.say(goingQuiet ? LINES.quietOn : LINES.quietOff, false);
+}
 
 /** Top-centre objective + memory counter, keyboard (E talk, M quiet) and the screen-reader live copy. */
 export function MnemoHud() {
@@ -14,6 +23,7 @@ export function MnemoHud() {
   const bubble = useMnemoStore((s) => s.bubble);
   const quiet = useMnemoStore((s) => s.quiet);
   const view = useMnemoStore((s) => s.view);
+  useVoiceSync();
   const p = progressOf(collected);
   const n = collected.filter(Boolean).length;
 
@@ -25,10 +35,7 @@ export function MnemoHud() {
       const st = useMnemoStore.getState();
       if (e.code === "KeyE") st.requestTalk();
       if (e.code === "KeyM") {
-        const goingQuiet = !st.quiet;
-        if (goingQuiet) st.say(LINES.quietOn, false);
-        st.toggleQuiet();
-        if (!goingQuiet) st.say(LINES.quietOff, false);
+        toggleQuiet();
       }
       if (e.code === "KeyV") st.toggleView();
       if (e.code === "Escape") st.dismiss();
@@ -38,7 +45,7 @@ export function MnemoHud() {
   }, []);
 
   const objective =
-    phase === "hidden" ? (warmth > 0.85 ? LINES.hot : warmth > 0.45 ? LINES.warm : LINES.hint) : null;
+    phase === "hidden" ? (warmth > 0.85 ? LINES.hot : warmth > 0.45 ? LINES.warm : LINES.hint).text : null;
 
   return (
     <div className="mnemoHud" lang="fr">
@@ -59,15 +66,15 @@ export function MnemoHud() {
             Parler <kbd>E</kbd>
           </button>
           <button type="button" className="mnemoHudBtn" aria-pressed={quiet}
-            onClick={() => useMnemoStore.getState().toggleQuiet()}>
-            {quiet ? "Muet" : "Bavard"} <kbd>M</kbd>
+            onClick={toggleQuiet}>
+            {quiet ? "Muette" : "Bavarde"} <kbd>M</kbd>
           </button>
           <button type="button" className="mnemoHudBtn" onClick={() => useMnemoStore.getState().toggleView()}>
             {view === "first" ? "1re personne" : "3e personne"} <kbd>V</kbd>
           </button>
         </div>
       )}
-      <div className="mnemoSr" aria-live="polite" aria-atomic="true">{bubble ? `Mnémo : ${bubble.text}` : ""}</div>
+      <div className="mnemoSr" aria-live="polite" aria-atomic="true">{bubble ? `Cosette : ${bubble.text}` : ""}</div>
     </div>
   );
 }

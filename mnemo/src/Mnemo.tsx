@@ -9,7 +9,7 @@
 import { AnimatePresence, domAnimation, LazyMotion, m as motion } from 'motion/react';
 import { useCallback, useEffect, useId, useReducer, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { fill, isStatic, LINES, RULES, type Line } from './content';
+import { fill, LINES, NAME, RULES, type Line } from './content';
 import { REDUCED_MOTION, SMALL_SCREEN, useLowFps, useMedia } from './env';
 import { useHostTracking } from './hooks/useHostTracking';
 import { useAutoHide, useOutsideClose, useOverlayKeys } from './hooks/useOverlays';
@@ -23,6 +23,7 @@ import type { MnemoAdapter, Mode, Pose } from './types';
 import { Bubble } from './ui/Bubble';
 import { Highlight, useTarget } from './ui/Highlight';
 import { Menu, Settings, type MenuChoice } from './ui/Menu';
+import { voiceKey } from './voice/parts';
 import { useVoice } from './voice/useVoice';
 import './ui/mnemo.css';
 
@@ -70,7 +71,7 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
   });
 
   const makeBubble = useCallback((line: Line, trigger: string, spontaneous: boolean, time: number): BubbleData => ({
-    line, trigger, spontaneous, shownAt: time, text: fill(line.text, snap),
+    line, trigger, spontaneous, shownAt: time, text: fill(line.text, snap), voice: voiceKey(line, snap),
   }), [snap]);
 
   // ---- clock: tick + spontaneous rules --------------------------------------
@@ -92,7 +93,7 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
   }, [busy, m, context, makeBubble, forcePose, track]);
 
   // ---- voice + auto-hide (after reading time or after the voice; paused while hovered/focused)
-  const voiceLine = m.bubble && prefs.voice && !sleeping && isStatic(m.bubble.line) ? m.bubble.line.id : null;
+  const voiceLine = m.bubble && prefs.voice && !sleeping ? m.bubble.voice ?? null : null;
   const voice = useVoice(voiceLine, prefs.voice);
   useAutoHide(m.bubble, hold || voice.speaking, dispatch);
 
@@ -157,12 +158,13 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
   const lean = pose === 'point' && targetExists ? pointed.lean : 0;
   const view = forcePose === 'sleep' ? 'docked' : forcePose ? 'expanded' : viewOf(m, now);
   const progress = snap.total > 0 ? snap.restored / snap.total : 0;
-  const mouth = pose !== 'talk' ? null : voice.viseme !== null ? voice.viseme : m.bubble ? 'loop' : 0;
+  // voiced line: the mouth follows the clip (closed while it loads and once it ends); else the generic loop
+  const mouth = pose !== 'talk' ? null : voice.viseme !== null ? voice.viseme : voice.voiced ? 0 : m.bubble ? 'loop' : 0;
   const size = SIZE[view][small ? 'small' : 'normal'];
   const percent = Math.round(progress * 100);
   const label = sleeping
-    ? 'Mnémo dort. Activer pour le réveiller.'
-    : `Mnémo, gardien des souvenirs (${percent} % restaurés). Ouvrir le menu.`;
+    ? `${NAME} dort. Activer pour la réveiller.`
+    : `${NAME}, gardienne des souvenirs (${percent} % restaurés). Ouvrir le menu.`;
 
   const ui = (
     <LazyMotion features={domAnimation} strict>

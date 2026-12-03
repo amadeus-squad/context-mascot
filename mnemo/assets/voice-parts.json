@@ -1,0 +1,111 @@
+{
+ "lines": {
+  "room-enter": [
+   {
+    "t": "room-enter.0"
+   },
+   {
+    "v": "filter"
+   },
+   {
+    "t": "room-enter.1"
+   }
+  ],
+  "card-open": [
+   {
+    "v": "title"
+   },
+   {
+    "t": "card-open.1"
+   }
+  ],
+  "restore-one": [
+   {
+    "v": "title"
+   },
+   {
+    "t": "restore-one.1"
+   },
+   {
+    "v": "restored"
+   },
+   {
+    "t": "restore-one.2"
+   },
+   {
+    "v": "total"
+   }
+  ],
+  "where-map": [
+   {
+    "t": "where-map.0"
+   },
+   {
+    "v": "view"
+   },
+   {
+    "t": "where-map.1"
+   }
+  ],
+  "where-room": [
+   {
+    "t": "where-room.0"
+   },
+   {
+    "v": "filter"
+   },
+   {
+    "v": "restored"
+   },
+   {
+    "t": "restore-one.2"
+   },
+   {
+    "v": "total"
+   },
+   {
+    "t": "where-room.3"
+   }
+  ],
+  "progress": [
+   {
+    "v": "restored"
+   },
+   {
+    "t": "restore-one.2"
+   },
+   {
+    "v": "total"
+   },
+   {
+    "t": "progress.2"
+   },
+   {
+    "v": "percent"
+   },
+   {
+    "t": "progress.3"
+   }
+  ]
+ },
+ "values": {
+  "title": {
+   "ce souvenir": "title.ce-souvenir",
+   "CRISPR-Cas9": "title.crispr-cas9",
+   "Le télescope James Webb": "title.le-telescope-james-webb",
+   "Le vaccin à ARN messager": "title.le-vaccin-a-arn-messager",
+   "La fusion à ITER": "title.la-fusion-a-iter",
+   "Le Web ouvert": "title.le-web-ouvert"
+  },
+  "filter": {
+   "de l’Archive": "filter.de-larchive",
+   "Santé": "filter.sante"
+  },
+  "view": {
+   "du temps": "view.du-temps",
+   "du monde": "view.du-monde",
+   "des catégories": "view.des-categories"
+  }
+ },
+ "maxNumber": 100
+}

@@ -9,6 +9,8 @@ import { FIND_MODE, MEMORY_SPOTS, SLEEP_SPOT, progressOf, useMnemoStore, type Mn
 import { useFlight } from "./useFlight";
 import type { CameraControls as CameraControlsImpl } from "@react-three/drei";
 import { useReducedMotion } from "./useReducedMotion";
+import { speaking } from "./voice";
+import { placeAt } from "./places";
 
 const SCALE = { first: 0.5, third: 0.8 } as const;   // ≈ 0.6 m in front of the eyes / ≈ 1 m beside the head
 /** model units: height of Mnémo's body centre above his feet (pivot of the flips) */
@@ -17,8 +19,17 @@ const WAKE_RADIUS = 3.2;
 const PICK_RADIUS = 1.9;
 const TELEPORT_DIST = 18;
 const NAP_AFTER = 30;          // s without moving → Mnémo naps
-const HINT_AFTER = 12;         // s without moving → Mnémo shows the way (spontaneous)
-const HINT_EVERY = 35;
+const HINT_AFTER = 8;          // s without moving → Mnémo shows the way (spontaneous)
+const HINT_EVERY = 25;
+const PLACE_GAP = 1.2;         // s of silence before reacting to a new place
+const BUBBLE_AFTER_VOICE = 1.2; // s the bubble stays once the voice has finished
+const CHATTER_AFTER = 14;      // s of silence while moving → a bit of small talk
+/** quick reactions: what triggers them and how often they may come back (s) */
+const BARK_GAP = { jump: 5, land: 4, fast: 14 } as const;
+const JUMP_VUP = 3.2;          // m/s upwards from the ground
+const FALL_VUP = -9;           // m/s downwards: a real fall, "ouf !" on landing
+const FAST = { ecctrl: 9, vehicle: 16 } as const;
+const NEAR_MEMORY = 7;         // m: "un souvenir est tout près !"
 const _v = new THREE.Vector3();
 
 function talkSeconds(text: string) {
@@ -103,6 +114,15 @@ export function MnemoCompanion() {
     placed: false,
     greeted: false,
     camDir: new THREE.Vector3(),
+    /** places already commented (once each) and memories already announced as "tout près" */
+    visited: new Set<string>(),
+    nearSaid: new Set<number>(),
+    quietSince: 0,
+    barkAt: { jump: -99, land: -99, fast: -99 } as Record<keyof typeof BARK_GAP, number>,
+    airborne: false,
+    fallMin: 0,
+    fastFor: 0,
+    wasSpeaking: false,
   });
   const tricks = useFlight(flight, CENTRE * scale, reduced);
 
@@ -219,7 +239,7 @@ export function MnemoCompanion() {
         st.setWarmth(1);
         play("wake");
         st.say(LINES.wake, false);
-        cur.talkUntil = now + talkSeconds(LINES.wake);
+        cur.talkUntil = now + talkSeconds(LINES.wake.text);
         cur.lastHint = now + 6; // first tip comes a little later
         setTimeout(() => useMnemoStore.getState().say(LINES.howto), 9000);
       }
@@ -298,7 +318,7 @@ export function MnemoCompanion() {
         const n = after.filter(Boolean).length;
         const line = n === after.length ? LINES.all : LINES.got(n, after.length);
         st.say(line, false);
-        cur.talkUntil = now + talkSeconds(line);
+        cur.talkUntil = now + talkSeconds(line.text);
         cur.celebrateUntil = now + (n === after.length ? 4 : 2.2);
         tricks.trigger("flip");
         cur.napping = false;
@@ -309,10 +329,55 @@ export function MnemoCompanion() {
     const b = useMnemoStore.getState().bubble;
     if (b && b.id !== cur.bubbleId) {
       cur.bubbleId = b.id;
-      cur.talkUntil = Math.max(cur.talkUntil, now + talkSeconds(b.text));
-      cur.bubbleHideAt = now + talkSeconds(b.text) + 3.5;
+      // a voiced line: the talk clip follows the audio (below); text only: a reading-time estimate
+      const voiced = !!b.voice && !st.quiet;
+      cur.talkUntil = voiced ? 0 : Math.max(cur.talkUntil, now + talkSeconds(b.text));
+      cur.bubbleHideAt = now + talkSeconds(b.text) + (voiced ? 3.5 : 1.5); // voiced: shortened when the voice ends
     }
+    const voiceOn = speaking();
+    if (voiceOn) {
+      cur.talkUntil = now + 0.1; // talks exactly while the voice plays
+      cur.bubbleHideAt = Math.max(cur.bubbleHideAt, now + 3); // never hides mid-sentence
+    } else if (cur.wasSpeaking) {
+      cur.bubbleHideAt = Math.min(cur.bubbleHideAt, now + BUBBLE_AFTER_VOICE); // the voice is done: move on
+    }
+    cur.wasSpeaking = voiceOn;
     if (b && now > cur.bubbleHideAt) st.dismiss();
+
+    // quick reactions to what the hero does: jump, big landing, speed (never over a sentence being spoken)
+    const bark = (k: keyof typeof BARK_GAP) => {
+      if (voiceOn || cur.oneShot || cur.napping || now - cur.barkAt[k] < BARK_GAP[k] || st.phase !== "following") return;
+      cur.barkAt[k] = now;
+      st.say(LINES.bark(k));
+    };
+    if (!inVehicle) {
+      if (!cur.airborne && playerBus.vUp > JUMP_VUP) { cur.airborne = true; cur.fallMin = 0; bark("jump"); }
+      if (playerBus.vUp < -1) cur.airborne = true;
+      cur.fallMin = Math.min(cur.fallMin, playerBus.vUp);
+      if (cur.airborne && Math.abs(playerBus.vUp) < 0.5) {
+        if (cur.fallMin < FALL_VUP) bark("land");
+        cur.airborne = false;
+        cur.fallMin = 0;
+      }
+    }
+    cur.fastFor = playerBus.speed > FAST[inVehicle ? "vehicle" : "ecctrl"] ? cur.fastFor + dt : 0;
+    if (cur.fastFor > 1) bark("fast");
+
+    // reactions: a new place of the map, a memory nearby (spontaneous: silenced by « Muette »)
+    if (b || voiceOn || cur.oneShot || cur.napping) cur.quietSince = now;
+    else if (now - cur.quietSince > CHATTER_AFTER && playerBus.stillFor < 1 && st.phase === "following") {
+      st.say(LINES.bark("chatter")); // moving along in silence for a while: a bit of small talk
+    } else if (now - cur.quietSince > PLACE_GAP && st.phase === "following") {
+      const n = nearest();
+      const place = placeAt(playerBus.pos.x, playerBus.pos.z, cur.visited);
+      if (n && n.d < NEAR_MEMORY && !cur.nearSaid.has(n.i)) {
+        cur.nearSaid.add(n.i);
+        st.say(LINES.place("nearMemory"));
+      } else if (place) {
+        cur.visited.add(place);
+        st.say(LINES.place(place));
+      }
+    }
 
     // naps when the hero stays still for long, helps after a while
     if (playerBus.stillFor > NAP_AFTER && !cur.napping && !b) {

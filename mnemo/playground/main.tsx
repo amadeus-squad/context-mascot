@@ -53,7 +53,7 @@ function App() {
   return (
     <div className="pg">
       <aside>
-        <h1>Mnémo · terrain de jeu</h1>
+        <h1>Cosette · terrain de jeu</h1>
         <p className="lead">Faux musée : changez de lieu, forcez une pose, faites varier la mémoire, testez les modes.</p>
 
         <section className="panel" aria-labelledby="h-pose">
@@ -110,7 +110,7 @@ function App() {
             <button onClick={() => sayLine('who-1')}>Échantillon 3</button>
           </div>
           <div className="row">
-            <button onClick={() => { localStorage.removeItem(PREFS_KEY); setKey((k) => k + 1); }}>Réinitialiser Mnémo</button>
+            <button onClick={() => { localStorage.removeItem(PREFS_KEY); setKey((k) => k + 1); }}>Réinitialiser Cosette</button>
           </div>
         </section>
         <div className="log" aria-label="Actions demandées à l'hôte">{log.join('\n')}</div>

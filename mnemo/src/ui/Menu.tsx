@@ -1,4 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { NAME } from '../content';
 import type { Mode } from '../types';
 
 export type MenuChoice = 'where' | 'todo' | 'progress' | 'who' | 'settings';
@@ -36,7 +37,7 @@ export function Menu({ id, onPick, onClose }: { id: string; onPick: (c: MenuChoi
     }
   };
   return (
-    <ul ref={ref} id={id} className="mnemo-menu" role="menu" aria-label="Demander à Mnémo" lang="fr" onKeyDown={onKey}>
+    <ul ref={ref} id={id} className="mnemo-menu" role="menu" aria-label={`Demander à ${NAME}`} lang="fr" onKeyDown={onKey}>
       {ITEMS.map((it) => (
         <li key={it.id} role="none">
           <button type="button" role="menuitem" className="mnemo-menu__item" onClick={() => onPick(it.id)}>
@@ -73,9 +74,9 @@ export function Settings({ id, mode, snoozed, voice, onMode, onSnooze, onVoice, 
     </label>
   );
   return (
-    <div ref={ref} id={id} className="mnemo-settings" role="dialog" aria-label="Réglages de Mnémo" lang="fr">
+    <div ref={ref} id={id} className="mnemo-settings" role="dialog" aria-label={`Réglages de ${NAME}`} lang="fr">
       <fieldset>
-        <legend>Présence de Mnémo</legend>
+        <legend>Présence de {NAME}</legend>
         {opt('on', 'Actif', 'conseille au bon moment', () => onMode('on'))}
         {opt('quiet', 'Discret', 'répond seulement si on le touche', () => onMode('quiet'))}
         {opt('off', 'Muet', 'dort dans un coin', () => onMode('off'))}

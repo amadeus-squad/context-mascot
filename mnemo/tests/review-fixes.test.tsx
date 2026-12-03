@@ -15,14 +15,14 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const mascot = () => screen.getByRole('button', { name: /Mnémo/ });
+const mascot = () => screen.getByRole('button', { name: /Cosette/ });
 const openSettings = () => {
   fireEvent.click(mascot());
   fireEvent.click(screen.getByRole('menuitem', { name: 'Réglages…' }));
 };
 
 describe('focus (CR-05)', () => {
-  it('Tab out of the menu closes it and returns focus to Mnémo', () => {
+  it('Tab out of the menu closes it and returns focus to Cosette', () => {
     render(<Mnemo adapter={createMemoryAdapter({ ...EMPTY_SNAPSHOT })} />);
     fireEvent.click(mascot());
     const first = screen.getAllByRole('menuitem')[0]!;
@@ -32,7 +32,7 @@ describe('focus (CR-05)', () => {
     expect(document.activeElement).toBe(mascot());
   });
 
-  it.each([['Muet'], ['Sieste']])('choosing « %s » closes Settings and returns focus to Mnémo', (label) => {
+  it.each([['Muet'], ['Sieste']])('choosing « %s » closes Settings and returns focus to Cosette', (label) => {
     render(<Mnemo adapter={createMemoryAdapter({ ...EMPTY_SNAPSHOT })} />);
     openSettings();
     const radio = screen.getByRole('radio', { name: new RegExp(label) });
@@ -42,7 +42,7 @@ describe('focus (CR-05)', () => {
     expect(document.activeElement).toBe(mascot());
   });
 
-  it('Escape still returns focus to Mnémo', () => {
+  it('Escape still returns focus to Cosette', () => {
     render(<Mnemo adapter={createMemoryAdapter({ ...EMPTY_SNAPSHOT })} />);
     openSettings();
     fireEvent.keyDown(window, { key: 'Escape' });
