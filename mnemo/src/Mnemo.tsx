@@ -48,6 +48,8 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
   const uid = useId();
   const buttonRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  /** an overlay that closes under the keyboard focus hands it back to the mascot */
+  const refocus = () => buttonRef.current?.focus();
 
   const render: RenderKind = forceRender ?? (reduced || snap.renderMode === 'text' ? 'static' : snap.renderMode === 'light' ? 'images' : 'rig');
   const still = render === 'static';
@@ -93,6 +95,7 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
     if (p && p.detail === 'book' && snap.detail !== 'book') t.signals.set('bookClosed', time);
     if (p && snap.restored > p.restored) {
       t.signals.set('restored', time);
+      if (p.restored === 0) t.signals.set('restored.first', time);
       const before = p.total > 0 ? p.restored / p.total : 0;
       const after = snap.total > 0 ? snap.restored / snap.total : 0;
       for (const s of crossedMilestones(before, after)) t.signals.set(s, time);
@@ -235,10 +238,10 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
       } else if (e.key === 'Escape') {
         if (m.settingsOpen) {
           dispatch({ type: 'SETTINGS', open: false });
-          buttonRef.current?.focus();
+          refocus();
         } else if (m.menuOpen) {
           dispatch({ type: 'MENU', open: false });
-          buttonRef.current?.focus();
+          refocus();
         } else if (m.bubble || m.pending) {
           dispatch({ type: 'DISMISS' });
         }
@@ -299,16 +302,26 @@ export function Mnemo({ adapter, forceRender, forcePose, say }: MnemoProps) {
             onHold={setHold} />
         )}
         {m.menuOpen && !sleeping && (
-          <Menu id={`${uid}-menu`} onPick={onPick} onClose={() => dispatch({ type: 'MENU', open: false })} />
+          <Menu id={`${uid}-menu`} onPick={onPick} onClose={() => {
+            dispatch({ type: 'MENU', open: false });
+            refocus();
+          }} />
         )}
         {m.settingsOpen && (
           <Settings id={`${uid}-settings`} mode={m.mode} snoozed={m.snoozeUntil !== null && m.snoozeUntil > now}
-            voice={prefs.voice} onMode={setMode}
-            onSnooze={() => dispatch({ type: 'SNOOZE', now: Date.now(), ms: RULES.snoozeMs })}
+            voice={prefs.voice}
+            onMode={(mode) => {
+              setMode(mode);
+              if (mode === 'off') refocus(); // "Muet" closes the dialog under the focused radio
+            }}
+            onSnooze={() => {
+              dispatch({ type: 'SNOOZE', now: Date.now(), ms: RULES.snoozeMs });
+              refocus();
+            }}
             onVoice={setVoice}
             onClose={() => {
               dispatch({ type: 'SETTINGS', open: false });
-              buttonRef.current?.focus();
+              refocus();
             }} />
         )}
         <AnimatePresence initial={!still}>

@@ -14,6 +14,8 @@ import type { MnemoSnapshot } from './types';
 /** One-shot signals detected by Mnémo between two snapshots. Kept until consumed or expired. */
 export type Signal =
   | 'restored'
+  /** the restored count left 0 (set from the transition, so a 0 → 2 jump still counts) */
+  | 'restored.first'
   | 'bookClosed'
   | 'milestone.25'
   | 'milestone.50'
@@ -58,8 +60,8 @@ export const CONDITIONS: Record<string, (c: RuleContext, cfg: RuleConfig) => boo
   'milestone.50': (c) => has(c, 'milestone.50'),
   'milestone.75': (c) => has(c, 'milestone.75'),
   'milestone.100': (c) => has(c, 'milestone.100'),
-  'restore.first': (c) => has(c, 'restored') && c.snap.restored === 1,
-  'restore.one': (c) => has(c, 'restored') && c.snap.restored > 1,
+  'restore.first': (c) => has(c, 'restored.first'),
+  'restore.one': (c) => has(c, 'restored') && !has(c, 'restored.first'),
   'book.closed': (c) => has(c, 'bookClosed'),
 
   'gate.enter': (c) => c.snap.scene === 'gate' && c.snap.act === 'gate',
@@ -96,13 +98,13 @@ export const CONDITIONS: Record<string, (c: RuleContext, cfg: RuleConfig) => boo
   'present.partial': (c) => c.snap.act === 'present' && c.snap.restored < c.snap.total,
 };
 
-/** Signals each trigger consumes when it fires. */
+/** Signals each trigger consumes when it fires (one message per restoration: a milestone wins over restore.*). */
 const CONSUMES: Record<string, Signal[]> = {
-  'milestone.25': ['milestone.25', 'restored'],
-  'milestone.50': ['milestone.50', 'restored'],
-  'milestone.75': ['milestone.75', 'restored'],
-  'milestone.100': ['milestone.100', 'restored'],
-  'restore.first': ['restored'],
+  'milestone.25': ['milestone.25', 'restored', 'restored.first'],
+  'milestone.50': ['milestone.50', 'restored', 'restored.first'],
+  'milestone.75': ['milestone.75', 'restored', 'restored.first'],
+  'milestone.100': ['milestone.100', 'restored', 'restored.first'],
+  'restore.first': ['restored.first', 'restored'],
   'restore.one': ['restored'],
   'book.closed': ['bookClosed'],
 };

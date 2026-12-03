@@ -5,7 +5,8 @@ import rawRules from '../content/rules.json';
 import type { MnemoAction, MnemoSnapshot, Pose } from './types';
 
 const actionSchema: z.ZodType<MnemoAction> = z.union([
-  z.object({ type: z.literal('navigate'), to: z.string().startsWith('/') }),
+  // same-origin absolute path only: rejects //host and /\host (protocol-relative after URL parsing)
+  z.object({ type: z.literal('navigate'), to: z.string().regex(/^\/(?![/\\])/, 'must be a same-origin absolute path') }),
   z.object({ type: z.literal('openBook') }),
   z.object({ type: z.literal('next') }),
   z.object({ type: z.literal('returnToPresent') }),

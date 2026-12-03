@@ -11,7 +11,7 @@ const ITEMS: { id: MenuChoice; label: string }[] = [
   { id: 'settings', label: 'Réglages…' },
 ];
 
-/** Opened by a click on Mnémo: focus moves into it (user-initiated), arrows navigate, Esc closes. */
+/** Opened by a click on Mnémo: focus moves into it (user-initiated), arrows navigate, Esc/Tab close (focus returns to Mnémo). */
 export function Menu({ id, onPick, onClose }: { id: string; onPick: (c: MenuChoice) => void; onClose: () => void }) {
   const ref = useRef<HTMLUListElement>(null);
   useEffect(() => {
@@ -31,6 +31,7 @@ export function Menu({ id, onPick, onClose }: { id: string; onPick: (c: MenuChoi
       e.preventDefault();
       items[items.length - 1]?.focus();
     } else if (e.key === 'Tab') {
+      e.preventDefault();
       onClose();
     }
   };
