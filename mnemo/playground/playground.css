@@ -1,0 +1,27 @@
+/* Host-like tokens so the playground looks like Humanity Archive */
+:root {
+  --ha-bg: #05070f; --ha-bg-2: #0b1030; --ha-surface: rgba(10, 14, 33, 0.92); --ha-surface-2: rgba(20, 27, 60, 0.85);
+  --ha-surface-solid: #0b1030; --ha-line: rgba(255, 255, 255, 0.14); --ha-text: #eef2ff; --ha-text-muted: #a9b3d8;
+  --ha-accent: #7fe7ff; --ha-accent-ink: #03131a; --ha-radius: 16px; --ha-radius-sm: 10px;
+  --ha-font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: radial-gradient(circle at 30% 20%, var(--ha-bg-2), var(--ha-bg) 70%); color: var(--ha-text); font-family: var(--ha-font); }
+.pg { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 24px; padding: 24px; max-width: 1200px; }
+.pg h1 { font-size: 1.3rem; margin: 0 0 4px; }
+.pg p.lead { color: var(--ha-text-muted); margin: 0 0 16px; font-size: 0.9rem; }
+.panel { background: var(--ha-surface); border: 1px solid var(--ha-line); border-radius: var(--ha-radius); padding: 14px 16px; margin-bottom: 14px; }
+.panel h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ha-text-muted); margin: 0 0 10px; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+.pg button, .pg select { font: inherit; font-size: 0.85rem; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--ha-line); background: var(--ha-surface-2); color: var(--ha-text); cursor: pointer; }
+.pg button[aria-pressed='true'] { background: var(--ha-accent); color: var(--ha-accent-ink); border-color: var(--ha-accent); }
+.pg label { font-size: 0.88rem; }
+.pg input[type='range'] { width: 100%; accent-color: var(--ha-accent); }
+.stage { position: relative; min-height: 70vh; border: 1px dashed var(--ha-line); border-radius: var(--ha-radius); padding: 20px; }
+.fake-ui { display: flex; flex-wrap: wrap; gap: 10px; }
+.fake-ui button { padding: 10px 16px; }
+.fake-card { margin-top: 18px; max-width: 420px; background: var(--ha-surface); border: 1px solid var(--ha-line); border-radius: var(--ha-radius); padding: 16px; }
+.fake-card h3 { margin: 0 0 8px; }
+.log { font-family: ui-monospace, monospace; font-size: 0.75rem; color: var(--ha-text-muted); white-space: pre-wrap; max-height: 160px; overflow: auto; }
+@media (max-width: 760px) { .pg { grid-template-columns: 1fr; } }
