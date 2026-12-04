@@ -53,7 +53,10 @@ Tous les réglages sont accessibles directement depuis le bandeau de Cosette :
 
 ## Organisation des dépôts
 
-| Dépôt / Dossier | Rôle |
+| Dossier / Dépôt | Rôle |
 |---|---|
-| [`amadeus-squad/defi-principal`](https://github.com/amadeus-squad/defi-principal) (`src/cosette/`, `public/mnemo/`) | Application nationale déployée intégrant Cosette, ses préférences `localStorage`, sa voix française naturelle et ses tests automatisés (couverture ≥ 80 %, Quality Gate SonarCloud). |
-| `context-mascot` (`cosette3d/` sur `main`, `mnemo/`, `game/`, `scripts/` sur `feat/mnemo`) | Sources Blender et pipeline 3D de Cosette (`cosette3d/`), prototype 2D React, bac à sable 3D et scripts de génération audio/visèmes. |
+| `src/cosette/` | Composants React/TypeScript de Cosette (`JourneyCosette`, `JourneyModel`, `cosettePreferences`, `Mnemo3D`, `voice`, `journey-lines.fr.json`, styles CSS et visionneuse `viewer.html`). |
+| `public/mnemo/` | Modèle 3D Draco (`mnemo.glb`) et clips vocaux français naturels (`voice/*.ogg` + fichiers de synchronisation `.json`). |
+| `cosette3d/` | Sources Blender et scripts de construction/rendu 3D de Cosette. |
+| `tests/` | Suite complète de tests unitaires et d’accessibilité (contrôles utilisateur, `localStorage`, mode Clippy, voix, 3D, `prefers-reduced-motion`). |
+| [`amadeus-squad/defi-principal`](https://github.com/amadeus-squad/defi-principal) | Application nationale déployée en production sur https://amadeus-archive-2046.web.app/ intégrant Cosette. |

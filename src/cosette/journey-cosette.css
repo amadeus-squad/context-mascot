@@ -1,0 +1,191 @@
+.journey-cosette {
+  --cosette-lift: 1.25rem;
+  position: fixed;
+  z-index: 5;
+  inset-inline-end: clamp(0.75rem, 4vw, 4rem);
+  inset-block-end: calc(clamp(0.75rem, 5vh, 4rem) + var(--cosette-lift));
+  inline-size: clamp(9.5rem, 22vw, 16.5rem);
+  margin: 0;
+  color: #fff3dc;
+  text-align: center;
+  pointer-events: none;
+}
+
+.journey-cosette--minimized {
+  inline-size: auto;
+}
+
+.journey-cosette[data-stage='map'] {
+  z-index: 31;
+  inset-block-end: calc(7rem + var(--cosette-lift) + env(safe-area-inset-bottom, 0px));
+}
+
+.journey-cosette[data-stage='room'],
+.journey-cosette[data-stage='restored'] {
+  z-index: 21;
+  inset-block-end: calc(4rem + var(--cosette-lift) + env(safe-area-inset-bottom, 0px));
+}
+
+.journey-cosette__model {
+  aspect-ratio: 1;
+}
+
+.journey-cosette figcaption {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid rgba(255, 243, 220, 0.22);
+  border-radius: 0.55rem;
+  background: rgba(26, 23, 19, 0.94);
+  font: 0.78rem/1.35 system-ui, sans-serif;
+  pointer-events: auto;
+}
+
+.journey-cosette[data-clippy='true'] figcaption {
+  border-color: #f6c453;
+  box-shadow: 0 0 0 2px rgba(246, 196, 83, 0.35);
+}
+
+.journey-cosette figcaption span {
+  display: block;
+  margin-block-start: 0.25rem;
+}
+
+.journey-cosette__muted {
+  opacity: 0.8;
+  font-style: italic;
+}
+
+.journey-cosette__badge {
+  display: inline-block;
+  margin-block-start: 0.25rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #f6c453;
+  color: #1a1713;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+
+.journey-cosette__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-block-start: 0.4rem;
+}
+
+.journey-cosette__listen,
+.journey-cosette__btn,
+.journey-cosette__restore {
+  min-block-size: 1.75rem;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid rgba(255, 243, 220, 0.45);
+  border-radius: 0.35rem;
+  background: #1a1713;
+  color: #fff3dc;
+  font: 0.74rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.journey-cosette__listen:hover,
+.journey-cosette__btn:hover,
+.journey-cosette__restore:hover {
+  border-color: #7fe7ff;
+}
+
+.journey-cosette__listen:focus-visible,
+.journey-cosette__btn:focus-visible,
+.journey-cosette__restore:focus-visible,
+.journey-cosette__slider:focus-visible {
+  outline: 2px solid #7fe7ff;
+  outline-offset: 2px;
+}
+
+.journey-cosette__btn[aria-pressed='true'],
+.journey-cosette__btn[aria-expanded='true'] {
+  border-color: #7fe7ff;
+  color: #7fe7ff;
+}
+
+.journey-cosette__settings {
+  margin-block-start: 0.45rem;
+  padding-block-start: 0.45rem;
+  border-top: 1px solid rgba(255, 243, 220, 0.2);
+  text-align: start;
+}
+
+.journey-cosette__slider-label {
+  display: block;
+  margin-block-end: 0.2rem;
+  font-size: 0.74rem;
+}
+
+.journey-cosette__slider {
+  inline-size: 100%;
+  accent-color: #7fe7ff;
+  cursor: pointer;
+}
+
+.journey-cosette__scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.68rem;
+  opacity: 0.85;
+  margin-block-end: 0.4rem;
+}
+
+.journey-cosette__btn--clippy {
+  inline-size: 100%;
+}
+
+.journey-finish {
+  position: fixed;
+  z-index: 22;
+  inset-inline-end: 1rem;
+  inset-block-start: 4.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .journey-cosette__model {
+    translate: var(--cosette-pointer-x, 0) var(--cosette-pointer-y, 0);
+    transition: translate 200ms ease-out;
+    animation: cosette-arrival 3.2s ease-in-out both;
+  }
+
+  .journey-cosette[data-clippy='true'] figcaption {
+    animation: cosette-clippy-nudge 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes cosette-arrival {
+  0% {
+    transform: translate(22%, 16%) rotate(8deg) scale(0.88);
+  }
+
+  30% {
+    transform: translate(-7%, -9%) rotate(-5deg) scale(1.05);
+  }
+
+  58% {
+    transform: translate(3%, 3%) rotate(3deg);
+  }
+
+  78% {
+    transform: translate(-2%, -4%) rotate(-2deg);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes cosette-clippy-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}

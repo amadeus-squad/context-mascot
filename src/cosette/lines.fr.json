@@ -1,0 +1,93 @@
+{
+  "static": {
+    "hint": "Chut… Une gardienne dort, quelque part près d'ici. Trouve Cosette !",
+    "warm": "Oh… tu chauffes ! Une petite lueur cyan… tout près.",
+    "hot": "Elle est juste là ! Vas-y, approche-toi… réveille-la !",
+    "wake": "Hein ?… Oh ! Tu m'as trouvée ! Je suis Cosette, gardienne des souvenirs. Aide-moi à les rallumer !",
+    "hello": "Bonjour, voyageur ! Moi, c'est Cosette, gardienne des souvenirs. Je vole avec toi… On les rallume ensemble ?",
+    "howto": "Les souvenirs ? Ce sont les petites lueurs. Passe dessus… je m'occupe du reste !",
+    "faded": "Oh… un souvenir éteint. Seule une gardienne peut le rallumer. Trouve d'abord Cosette !",
+    "all": "Tous les souvenirs sont revenus… Merci, voyageur ! Je ne t'oublierai pas.",
+    "done": "On a tout retrouvé ! Je reste avec toi… au cas où.",
+    "vehicle": "Une machine ! Oh là là… Je te suis, mais ne roule pas trop vite, hein !",
+    "nap": "Hmm… une petite sieste… Bouge pour me réveiller…",
+    "back": "Ouf ! Me revoilà ! Tu allais trop vite pour moi !",
+    "quietOn": "D'accord… je me tais. Appuie sur M pour me rendre la parole.",
+    "quietOff": "Me revoilà ! Et bavarde, en plus !",
+    "who": "Moi ? Je suis Cosette ! Je garde les souvenirs de ce monde. Appuie sur E pour me parler."
+  },
+  "templates": {
+    "got": "Un souvenir de retrouvé ! ({n}/{total}) Oh, mon cœur brille un peu plus !",
+    "nearestOne": "Plus qu'un souvenir ! Il est à {m} m… par là !",
+    "nearestMany": "Encore {left} souvenirs ! Le plus proche ? À {m} m, par là !"
+  },
+  "places": {
+    "sphere": "Waouh, regarde cette sphère géante qui tourne ! Et un escalier en spirale juste en dessous !",
+    "jumps": "Un tremplin ! Prends de l'élan et saute, je te suis !",
+    "bumps": "Attention, ça secoue par ici ! Plein de petites bosses, hop, hop, hop !",
+    "ice": "Oh là là, ça glisse ! On dirait une patinoire. Doucement !",
+    "sticky": "Tiens, ce sol est bizarre… On avance tout drôlement, ici !",
+    "ramps": "Des pentes de plus en plus raides ! Tu arriveras en haut de la dernière ?",
+    "platforms": "Des plateformes qui bougent ! Saute au bon moment… maintenant !",
+    "halfpipe": "Un half-pipe ! Avec assez de vitesse, on pourrait presque voler !",
+    "tower": "Regarde cette tour ! Elle touche presque le ciel… Tu oses grimper ?",
+    "pyramid": "Une pyramide de cubes ! Fonce dedans, ça va tout faire tomber !",
+    "balls": "Des balles partout ! On se croirait dans une salle de jeux !",
+    "seesaw": "Une balançoire géante ! Monte d'un côté, on verra bien ce qui se passe !",
+    "nearMemory": "Tu sens ça ? Un souvenir est tout près… il brille juste là !"
+  },
+  "tones": {
+    "hint": "chuchote",
+    "warm": "emerveille",
+    "hot": "enthousiaste",
+    "wake": "reveil",
+    "hello": "accueil",
+    "howto": "guide",
+    "faded": "emu",
+    "all": "emu",
+    "done": "accueil",
+    "vehicle": "enthousiaste",
+    "nap": "chuchote",
+    "back": "enthousiaste",
+    "quietOn": "chuchote",
+    "quietOff": "joie",
+    "who": "complice",
+    "got": "joie",
+    "nearestOne": "guide",
+    "nearestMany": "guide",
+    "place.*": "enthousiaste",
+    "place.sphere": "emerveille",
+    "place.tower": "emerveille",
+    "place.nearMemory": "emerveille",
+    "bark.jump": "enthousiaste",
+    "bark.land": "enthousiaste",
+    "bark.fast": "enthousiaste",
+    "bark.chatter": "complice"
+  },
+  "barks": {
+    "jump": [
+      "Hop !",
+      "Et hop !",
+      "Youpi !",
+      "Plus haut !"
+    ],
+    "land": [
+      "Ouf ! Atterrissage réussi !",
+      "Aïe… Ça va, toi ?",
+      "Waouh, quelle chute !"
+    ],
+    "fast": [
+      "Waouh, tu vas vite !",
+      "Hé, attends-moi !",
+      "Plus vite, plus vite !"
+    ],
+    "chatter": [
+      "J'adore voler avec toi !",
+      "Tu entends ? On dirait que le monde respire…",
+      "Je me demande ce qu'il y a, là-bas…",
+      "On fait la course ? Je plaisante… je vole, moi !",
+      "Chaque souvenir rallumé… c'est un peu de moi qui revient.",
+      "Regarde le ciel… Joli, non ?"
+    ]
+  }
+}

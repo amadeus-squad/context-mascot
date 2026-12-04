@@ -1,0 +1,14 @@
+{
+  "landing": "Bienvenue au musée ! Sélectionne « Plonger dans le musée » pour rejoindre le portail.",
+  "gate": "Sélectionne « Explorer » pour franchir le portail et commencer la visite.",
+  "discovery": "Découvrons ce que 2046 nous réserve.",
+  "discovery-archives": "En 2046, sélectionne « Accéder aux archives » pour ouvrir la carte du musée.",
+  "discovery-reveal": "En 2046, sélectionne « Interagir » pour révéler les souvenirs autour de l’orbe.",
+  "discovery-skip": "En 2046, sélectionne « Passer » si tu veux terminer l’animation maintenant.",
+  "discovery-continue": "En 2046, sélectionne « Continuer » pour voir ce que l’année 2046 nous révèle.",
+  "map": "Choisis une salle sur la carte, puis sélectionne « Entrer dans la salle ».",
+  "room": "Ouvre une archive, lis ses chapitres, puis sélectionne « Restaurer le souvenir ».",
+  "restored": "Un souvenir de plus ! Explore une autre archive ou sélectionne « Terminer la visite ».",
+  "returning": "Sélectionne « Arriver en 2026 » pour revenir à ton époque.",
+  "end": "À bientôt, et merci pour la visite !"
+}
